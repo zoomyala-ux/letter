@@ -22,7 +22,7 @@ body{margin:0;font-family:var(--ui);background:#e9edf2;color:#1d2530}
 .f input[type=text],.f input[type=date],.f select,.f textarea{width:100%;font:inherit;font-size:14px;padding:6px 8px;border:1px solid #c5cfdb;border-radius:6px;background:#fff}
 .f textarea{resize:vertical;min-height:54px}
 .f textarea.big{min-height:0}
-.frow{display:flex;gap:10px;align-items:flex-end}.frow>.f{flex:1 1 0;min-width:0}.frow>.f[data-k="date"]{flex:1.4 1 0}.frow>.f[data-k="speed"],.frow>.f[data-k="sal"],.frow>.f[data-k="kind"]{flex:0 0 auto;min-width:110px}.frow>.f[data-k="to"],.frow>.f[data-k="org"]{flex:3 1 0}.frow label small{display:none}.frow>.f[data-k="date"] select:last-child{min-width:112px;flex:0 0 auto!important}.f.inl{display:flex;align-items:center;gap:10px}.f.inl>label{margin:0;white-space:nowrap}.f.inl>input,.f.inl>.hlw{flex:1}
+.frow{display:flex;gap:10px;align-items:flex-end}.frow>.f[data-k="rfloor"]{flex:0 0 70px}.frow>.f[data-k="rtel"],.frow>.f[data-k="rdate"]{flex:.75 1 0}.frow>.f[data-k="rdone"]{flex:0 0 150px}.f textarea.rsm{min-height:34px;height:34px;resize:vertical}.frow>.f{flex:1 1 0;min-width:0}.frow>.f[data-k="date"]{flex:1.4 1 0}.frow>.f[data-k="speed"],.frow>.f[data-k="sal"],.frow>.f[data-k="kind"]{flex:0 0 auto;min-width:110px}.frow>.f[data-k="to"],.frow>.f[data-k="org"]{flex:3 1 0}.frow label small{display:none}.frow>.f[data-k="date"] select:last-child{min-width:112px;flex:0 0 auto!important}.f.inl{display:flex;align-items:center;gap:10px}.f.inl>label{margin:0;white-space:nowrap}.f.inl>input,.f.inl>.hlw{flex:1}
 details.secbox{border-bottom:1px solid #e6ebf1;padding-bottom:4px;margin-bottom:4px}
 details.secbox>summary{cursor:pointer;list-style:none;user-select:none}
 details.secbox>summary::before{content:"▸ ";color:#1f5fbf}details.secbox[open]>summary::before{content:"▾ "}
@@ -287,11 +287,11 @@ const TYPES = {
   ["sec","หัวบันทึก"],
   ["org","ส่วนราชการ","text"],["no","ที่","text"],["date","เดือนและปี (วันที่เว้นว่าง)","month"],["subject","เรื่อง","text"],["sal","คำขึ้นต้น","select",SAL],["to","ผู้รับ","text"],
   ["sec","ส่วนที่ ๑ ผู้แจ้ง"],["rname","ชื่อ-สกุล","text"],["rpos","ตำแหน่ง","text"],["rgroup","กลุ่มงาน","text"],["rtel","โทร.","text"],["rdate","วันที่แจ้ง","text","เช่น 30 พ.ย. 2569"],
-  ["sec","ส่วนที่ ๒ อุปกรณ์ที่ชำรุด"],["rdev","อุปกรณ์ (เลือกได้หลายข้อ)","checks",RDEV],["rdevx","อื่น ๆ (ระบุ)","text"],["rbrand","ยี่ห้อ/รุ่น","text"],["rasset","หมายเลขครุภัณฑ์","text"],["rroom","สถานที่ติดตั้ง ห้อง","text"],["rfloor","ชั้น","text"],
-  ["sec","ส่วนที่ ๓ อาการชำรุด"],["rsym","อาการ (เลือกได้หลายข้อ)","checks",RSYM],["rsymx","อื่น ๆ (ระบุ)","text"],["rdetail","รายละเอียดเพิ่มเติม","area"],
-  ["sec","ส่วนที่ ๔ ผลการตรวจสอบ (เจ้าหน้าที่ไอที)"],["rcause","สาเหตุที่พบ","area"],["ract","การดำเนินการ","checks",RACT],["itName","ชื่อผู้ตรวจสอบ","text"],["itPos","ตำแหน่งผู้ตรวจสอบ","text"],
-  ["sec","ส่วนที่ ๕ การพิจารณา"],["rsup","ความเห็นผู้บังคับบัญชาชั้นต้น","checks",RSUP],["rsupNote","ความเห็นเพิ่มเติม (ผู้บังคับบัญชาชั้นต้น)","area"],["supName","ชื่อผู้บังคับบัญชาชั้นต้น","text","ว่าง = เว้นไว้เขียนเอง"],["supPos","ตำแหน่ง (ผู้บังคับบัญชาชั้นต้น)","text"],
-  ["rchief","คำสั่งหัวหน้าสำนักงานจังหวัดยะลา","checks",RCH],["rchiefNote","ความเห็นเพิ่มเติม (หัวหน้าสำนักงาน)","area"],["chiefName","ชื่อหัวหน้าสำนักงานจังหวัด","text","ว่าง = เว้นไว้เขียนเอง"],["chiefPos","ตำแหน่ง (หัวหน้าสำนักงานจังหวัด)","text"],
+  ["sec","ส่วนที่ ๒ อุปกรณ์ที่ชำรุด"],["rdev","อุปกรณ์ที่ชำรุด","checks",RDEV],["rdevx","อื่น ๆ (ระบุ)","text"],["rbrand","ยี่ห้อ/รุ่น","text"],["rasset","หมายเลขครุภัณฑ์","text"],["rroom","สถานที่ติดตั้ง ห้อง","text"],["rfloor","ชั้น","text"],
+  ["sec","ส่วนที่ ๓ อาการชำรุด"],["rsym","อาการชำรุด","checks",RSYM],["rsymx","อื่น ๆ (ระบุ)","text"],["rdetail","รายละเอียดเพิ่มเติม","area"],
+  ["sec","ส่วนที่ ๔ ผลการตรวจสอบ (เจ้าหน้าที่ไอที)"],["rcause","สาเหตุที่พบ","area"],["ract","การดำเนินการ","checks",RACT],["itName","ผู้ตรวจสอบ","text"],["itPos","ตำแหน่ง","text"],
+  ["sec","ส่วนที่ ๕ การพิจารณา"],["rsup","ความเห็นผู้บังคับบัญชาชั้นต้น","checks",RSUP],["rsupNote","ความเห็นเพิ่มเติม","area"],["supName","ผู้บังคับบัญชาชั้นต้น","text","ว่าง = เว้นไว้เขียนเอง"],["supPos","ตำแหน่ง","text"],
+  ["rchief","คำสั่งหัวหน้าสำนักงานจังหวัดยะลา","checks",RCH],["rchiefNote","ความเห็นเพิ่มเติม","area"],["chiefName","หัวหน้าสำนักงานจังหวัด","text","ว่าง = เว้นไว้เขียนเอง"],["chiefPos","ตำแหน่ง","text"],
   ["sec","ส่วนที่ ๖ ผลการซ่อมและรับคืน"],["rdone","วันที่ซ่อมเสร็จ","text"],["rres","ผล","checks",RRES]]}
 };
 const COMMON = [["sec","ตั้งค่า"],["font","แบบอักษร","select",["TH SarabunIT๙","TH SarabunPSK","TH Sarabun New"]],
@@ -306,7 +306,7 @@ let TYPE = store.get("thdoc_type") || "ext";
 let D = {};
 function defaults(){return {v:DATA_VERSION,fit1:true,font:"TH SarabunIT๙",thai:true,ownerPos:"อัตโนมัติ",sal:"เรียน",kind:"คำสั่ง",date:new Date().toISOString().slice(0,10)}}
 // รุ่นของระบบ (แสดงบนหน้าจอ) และรุ่นโครงข้อมูลที่เก็บในเครื่อง — เพิ่มเลขทุกครั้งที่กฎเปลี่ยนจนค่าเก่าอาจขัดกับกฎใหม่
-const APP_VERSION="2026.11.30a", DATA_VERSION=4;
+const APP_VERSION="2026.11.30b", DATA_VERSION=4;
 function migrate(x){   // ปรับค่าที่เก็บไว้ในเครื่องให้เข้ากับกฎปัจจุบัน (ดู REQUIREMENTS.md)
  if(!x||typeof x!=="object")return {};
  const v=x.v||1;
@@ -1659,13 +1659,16 @@ const _rf=renderForm; renderForm=function(){const _st=document.getElementById("f
  // วาง "เดือนและปี" ไว้บรรทัดเดียวกับ "ที่" ให้ฟอร์มกระชับ
  const f=document.getElementById("form");
  // จัดช่องสั้น ๆ ไว้บรรทัดเดียวกัน ให้ฟอร์มกระชับ (ตำแหน่งในหนังสือไม่เปลี่ยน)
- for(const g of [["speed","no","date"],["sal","to"],["kind","org"],["pos","owner"],["tel","fax"],["email","ownerPos"],["sender"],["font","lsp"],["drafter","typist","checker"]]){
+ for(const g of [["speed","no","date"],["sal","to"],["kind","org"],["pos","owner"],["tel","fax"],["email","ownerPos"],["sender"],["font","lsp"],["drafter","typist","checker"],["rname","rpos"],["rgroup","rtel","rdate"],["rbrand","rasset"],["rroom","rfloor"],["itName","itPos"],["supName","supPos"],["chiefName","chiefPos"],["rdone","rres"]]){
   const ws=g.map(k=>f.querySelector(`.f[data-k="${k}"]`)).filter(x=>x); if(ws.length<2)continue;
   const r=el("div",{class:"frow"});ws[0].before(r);ws.forEach(w=>{r.appendChild(w);w.classList.add("k-"+w.dataset.k);});}
  if(D.sigMode==="blank")for(const k of ["name","pos"]){const x=f.querySelector(`.f[data-k="${k}"]`);if(x)x.style.display="none";}
  {const ks=new Set((REQ[TYPE]||[]).flatMap(k=>k==="secs"?["secs"]:k==="sig"?["name","pos"]:[k]));if(TYPE==="order")ks.add("no");
   for(const k of ks){const l=f.querySelector(`.f[data-k="${k}"] > label`);if(l&&!l.querySelector(".reqm"))l.insertAdjacentHTML("afterbegin",'<span class="reqm" title="ต้องกรอก">*</span>');}}
- const sj=f.querySelector('.f[data-k="subject"]');if(sj)sj.classList.add("inl");   // "เรื่อง" ป้ายอยู่หน้าช่อง บรรทัดเดียว
+ const sj=f.querySelector('.f[data-k="subject"]');if(sj)sj.classList.add("inl");
+ if(TYPE==="repair"){for(const [k,c] of [["rdevx","rdev"],["rsymx","rsym"]]){const x=f.querySelector(`.f[data-k="${k}"]`),row=f.querySelector(`.f[data-k="${c}"] > div`);   // "อื่น ๆ ระบุ" ต่อท้ายช่องเลือกบรรทัดเดียวกัน
+   if(x&&row){const i=x.querySelector("input")||x.querySelector(".hlw");x.querySelector("label").style.display="none";x.style.cssText="flex:1;min-width:140px;margin:0";const inp=x.querySelector("input");if(inp)inp.placeholder="อื่น ๆ ระบุ";row.style.alignItems="center";row.appendChild(x);}}   // R-104 ฟอร์มแจ้งซ่อมกระชับ
+  f.querySelectorAll(".f textarea").forEach(t=>t.classList.add("rsm"));}   // "เรื่อง" ป้ายอยู่หน้าช่อง บรรทัดเดียว
  requestAnimationFrame(()=>{fitTA();fitPB();liveSpellSoon();});document.getElementById("form").scrollTop=_st;};
 load();document.documentElement.style.setProperty("--docfont",`"${D.font}","TH SarabunPSK","TH Sarabun New",sans-serif`);renderTabs();renderForm();
 (document.fonts?document.fonts.ready:Promise.resolve()).then(()=>{MCACHE.clear();update();});update();

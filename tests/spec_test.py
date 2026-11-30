@@ -212,6 +212,9 @@ with sync_playwright() as p:
       return [TYPES[TYPE].name==='แจ้งซ่อม', !!t, t&&t.getBoundingClientRect().height>500, on===4&&cbOn===18, /<w:tbl>/.test(x)&&(x.match(/w:fill="D9D9D9"/g)||[]).length===6, /☑/.test(x)&&!/NaN|undefined/.test(x), miss, NAMEK.includes('rname')]}""")
     check("R-103", all(r103), "แบบแจ้งซ่อม: แท็บ/ตารางพรีวิว/ช่องเลือก/Word ตารางจริง 6 ส่วน/ข้อมูลบังคับ "+str(r103))
     ev("()=>{document.querySelectorAll('#tabs button')[0].click()}")
+    check("R-104", pg.evaluate("""()=>{const bs=[...document.querySelectorAll('#tabs button')];bs[bs.length-1].click();const f=document.getElementById('form');
+      const ok=['rname','rgroup','rbrand','rroom','itName','supName','chiefName','rdone'].every(k=>f.querySelector(`.frow > .f[data-k="${k}"]`))&&!!f.querySelector('.f[data-k="rdev"] .f[data-k="rdevx"]');
+      document.querySelectorAll('#tabs button')[0].click();return ok}"""), "ฟอร์มแจ้งซ่อมกระชับ")
     check("ERR", not errs, "; ".join(errs[:3]))
     b.close()
 
