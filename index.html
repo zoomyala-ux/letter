@@ -77,7 +77,7 @@ textarea.docta{font-family:var(--docfont);line-height:1.3;padding:6px 8px}
 .vsw button:disabled{color:#aab;cursor:not-allowed}
 #stage{position:relative}
 .page{position:relative;width:210mm;min-height:297mm;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.18);transform-origin:top left}
-.content{position:absolute;left:30mm;top:25mm;width:160mm}
+.content{position:absolute;left:30mm;top:25mm;width:160mm}.rtab .cbx{margin-right:0.4mm;vertical-align:-0.5mm;width:3.4mm;height:3.4mm}.rld{flex:1;min-width:0;overflow:hidden;white-space:nowrap;letter-spacing:0.5pt}
 .doc{font-family:var(--docfont);font-size:16pt;line-height:var(--lh,1.1);color:#000}
 .doc p{margin:0;white-space:pre-wrap;word-break:normal;line-break:auto}
 .doc p.dist{text-align:justify;text-justify:inter-character}
@@ -187,6 +187,9 @@ const store = { get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){r
 
 // ---------- ฟิลด์ของแต่ละประเภท ----------
 const SAL = ["เรียน","กราบเรียน","นมัสการ","เจริญพร"];
+const RDEV=["คอมพิวเตอร์ตั้งโต๊ะ","โน้ตบุ๊ก","จอภาพ","เครื่องพิมพ์","อื่น ๆ"], RSYM=["เปิดไม่ติด/ไม่มีไฟเข้า","จอไม่แสดงผล","ชิ้นส่วนแตกหัก/เสียหาย","อื่น ๆ"], RACT=["เปลี่ยนอะไหล่","ส่งซ่อมภายนอก","จัดหาทดแทน"], RSUP=["เห็นควรอนุมัติ","ไม่เห็นควรอนุมัติ"], RCH=["อนุมัติ","ไม่อนุมัติ"], RRES=["ใช้งานได้ปกติ","ซ่อมไม่ได้"];   // R-103 แบบแจ้งซ่อมอุปกรณ์คอมพิวเตอร์
+const RDEF={org:"สำนักงานจังหวัดยะลา (กลุ่มงานอำนวยการ) สป.มท. 74943",no:"ยล 0017.",subject:"แจ้งซ่อมอุปกรณ์คอมพิวเตอร์",to:"หัวหน้าสำนักงานจังหวัดยะลา",itName:"นายชารีฟ  เจ๊ะแอ",itPos:"นายช่างไฟฟ้าปฏิบัติงาน"};
+const FORMT=()=>TYPE==="brief"||TYPE==="repair";   // แบบฟอร์มหน้าเดียว (ไม่มีสำเนาคู่ฉบับ ไม่แบ่งหน้า)
 const BPROP=["โปรดทราบ","โปรดอนุมัติ","โปรดลงนาม","โปรดพิจารณา"], BCMD=["ทราบ","อนุมัติ","เห็นชอบ","ลงนามแล้ว","อนุญาต","ลงนัด"];
 // ผังตารางบันทึกย่อ (มม.) — ใช้ร่วมกันทั้งพรีวิว/PDF และ Word
 const BT={ind:20,x0:-2.5,wL:107.5,wR:67.5,hh:16.3,cbY:[17.2,28.3],cbH:8,line1:35.6,headY:43.5,headB:49.1,bodyTop:59.5,txtW:102,rLine1:57.9,rLine2:67.6,rcbY:[71.6,82.6,93.6],cbx1:26.8,cbx2:60.6,rcbx1:7.4,rcbx2:38.8,bottom:290,staffY:265.7};   // R-102 วัดจากไฟล์บันทึกย่อจริงของผู้ใช้
@@ -279,7 +282,17 @@ const TYPES = {
   ["sec","ผู้จัดทำ (มุมล่างช่องซ้าย)"],
   ["staff","เจ้าหน้าที่ (จนท.)","text","ชื่อเต็ม ไม่ต้องใส่วงเล็บ"],
   ["typist2","พิมพ์/ทาน","text","ชื่อเต็ม ไม่ต้องใส่วงเล็บ"],
-  ["bdate","วันที่จัดทำ","text","ว่าง = วันนี้ (เช่น ๑๕ ก.ค. ๒๕๖๙)"]]}
+  ["bdate","วันที่จัดทำ","text","ว่าง = วันนี้ (เช่น ๑๕ ก.ค. ๒๕๖๙)"]]},
+ repair:{name:"แจ้งซ่อม", fields:[   // R-103: บันทึกข้อความแจ้งซ่อมอุปกรณ์คอมพิวเตอร์ (หัวบันทึก + ตาราง 6 ส่วน)
+  ["sec","หัวบันทึก"],
+  ["org","ส่วนราชการ","text"],["no","ที่","text"],["date","เดือนและปี (วันที่เว้นว่าง)","month"],["subject","เรื่อง","text"],["sal","คำขึ้นต้น","select",SAL],["to","ผู้รับ","text"],
+  ["sec","ส่วนที่ ๑ ผู้แจ้ง"],["rname","ชื่อ-สกุล","text"],["rpos","ตำแหน่ง","text"],["rgroup","กลุ่มงาน","text"],["rtel","โทร.","text"],["rdate","วันที่แจ้ง","text","เช่น 30 พ.ย. 2569"],
+  ["sec","ส่วนที่ ๒ อุปกรณ์ที่ชำรุด"],["rdev","อุปกรณ์ (เลือกได้หลายข้อ)","checks",RDEV],["rdevx","อื่น ๆ (ระบุ)","text"],["rbrand","ยี่ห้อ/รุ่น","text"],["rasset","หมายเลขครุภัณฑ์","text"],["rroom","สถานที่ติดตั้ง ห้อง","text"],["rfloor","ชั้น","text"],
+  ["sec","ส่วนที่ ๓ อาการชำรุด"],["rsym","อาการ (เลือกได้หลายข้อ)","checks",RSYM],["rsymx","อื่น ๆ (ระบุ)","text"],["rdetail","รายละเอียดเพิ่มเติม","area"],
+  ["sec","ส่วนที่ ๔ ผลการตรวจสอบ (เจ้าหน้าที่ไอที)"],["rcause","สาเหตุที่พบ","area"],["ract","การดำเนินการ","checks",RACT],["itName","ชื่อผู้ตรวจสอบ","text"],["itPos","ตำแหน่งผู้ตรวจสอบ","text"],
+  ["sec","ส่วนที่ ๕ การพิจารณา"],["rsup","ความเห็นผู้บังคับบัญชาชั้นต้น","checks",RSUP],["rsupNote","ความเห็นเพิ่มเติม (ผู้บังคับบัญชาชั้นต้น)","area"],["supName","ชื่อผู้บังคับบัญชาชั้นต้น","text","ว่าง = เว้นไว้เขียนเอง"],["supPos","ตำแหน่ง (ผู้บังคับบัญชาชั้นต้น)","text"],
+  ["rchief","คำสั่งหัวหน้าสำนักงานจังหวัดยะลา","checks",RCH],["rchiefNote","ความเห็นเพิ่มเติม (หัวหน้าสำนักงาน)","area"],["chiefName","ชื่อหัวหน้าสำนักงานจังหวัด","text","ว่าง = เว้นไว้เขียนเอง"],["chiefPos","ตำแหน่ง (หัวหน้าสำนักงานจังหวัด)","text"],
+  ["sec","ส่วนที่ ๖ ผลการซ่อมและรับคืน"],["rdone","วันที่ซ่อมเสร็จ","text"],["rres","ผล","checks",RRES]]}
 };
 const COMMON = [["sec","ตั้งค่า"],["font","แบบอักษร","select",["TH SarabunIT๙","TH SarabunPSK","TH Sarabun New"]],
  ["lsp","ระยะบรรทัด","select",["1 เท่า (ปกติ)","0.95 เท่า (กระชับ)","0.9 เท่า (กระชับมาก)"]],
@@ -293,7 +306,7 @@ let TYPE = store.get("thdoc_type") || "ext";
 let D = {};
 function defaults(){return {v:DATA_VERSION,fit1:true,font:"TH SarabunIT๙",thai:true,ownerPos:"อัตโนมัติ",sal:"เรียน",kind:"คำสั่ง",date:new Date().toISOString().slice(0,10)}}
 // รุ่นของระบบ (แสดงบนหน้าจอ) และรุ่นโครงข้อมูลที่เก็บในเครื่อง — เพิ่มเลขทุกครั้งที่กฎเปลี่ยนจนค่าเก่าอาจขัดกับกฎใหม่
-const APP_VERSION="2026.11.27c", DATA_VERSION=4;
+const APP_VERSION="2026.11.30a", DATA_VERSION=4;
 function migrate(x){   // ปรับค่าที่เก็บไว้ในเครื่องให้เข้ากับกฎปัจจุบัน (ดู REQUIREMENTS.md)
  if(!x||typeof x!=="object")return {};
  const v=x.v||1;
@@ -303,7 +316,7 @@ function migrate(x){   // ปรับค่าที่เก็บไว้ใ
  if(v<3&&(x.body||"").trim()){x.secs=[{h:"— ไม่มีหัวข้อ —",name:"",text:x.body},...(x.secs||[])];x.body="";}   // R-38: ข้อความทั้งหมดอยู่ในการ์ดหัวข้อ (ค่าเริ่มต้น ไม่มีหัวข้อ)
  if(v<4)(x.secs||[]).forEach(z=>{if(z.h==="ต้นเรื่อง")z.h="ต้นเรื่อง/ข้อเท็จจริง";if(/^อื่น/.test(z.h||"")&&(z.name||"").trim()==="ข้อเสนอ"){z.h="ข้อเสนอ";z.name="";}});   // ชื่อหัวข้อใหม่ + ตัวเลือก ข้อเสนอ
  x.v=DATA_VERSION;return x;}
-function load(){D = Object.assign(defaults(), migrate(store.get("thdoc_"+TYPE)||{}));
+function load(){const s0=store.get("thdoc_"+TYPE);D = Object.assign(defaults(), TYPE==="repair"&&!s0?RDEF:{}, migrate(s0||{}));
  if(D.copy){VIEW="copy";delete D.copy;}
  if(!D.refList)D.refList=lines(D.refs).map(x=>({free:x}));
  if(!D.enclList)D.enclList=lines(D.encl).map(x=>({text:x}));}
@@ -469,7 +482,7 @@ function secOrder(arr){const FIRST=["ต้นเรื่อง/ข้อเท
  const rest=arr.filter(x=>!mv.includes(x)); rest.splice(k,0,...mv.sort((a,b)=>FIRST.indexOf(a.h)-FIRST.indexOf(b.h))); arr.splice(0,arr.length,...rest); return arr;}
 function renderForm(){
  const F0=document.getElementById("form");const st0=F0.scrollTop;F0.innerHTML="";let f=F0;
- let fields=TYPES[TYPE].fields.concat(TYPE==="brief"?COMMON.filter(f=>!["drafter","typist","checker","fit1"].includes(f[0])):COMMON);   // บันทึกย่อ: ไม่มีสำเนาคู่ฉบับ/ไม่แบ่งหน้า
+ let fields=TYPES[TYPE].fields.concat(FORMT()?COMMON.filter(f=>!["drafter","typist","checker","fit1"].includes(f[0])):COMMON);   // บันทึกย่อ: ไม่มีสำเนาคู่ฉบับ/ไม่แบ่งหน้า
  const SECCLOSED=store.get("thdoc_secclosed")||{"ตั้งค่า":true};
  for(const [key,label,kind,extra] of fields){
   if(key==="sec"){   // หมวดพับเก็บได้ (จำสถานะไว้)
@@ -617,7 +630,7 @@ function renderForm(){
 }
 const INIH=17;
 let WARN=[], LASTPAGE=0, VIEW="real";   // real = ฉบับจริง, copy = สำเนาคู่ฉบับ
-const isCopy=()=>VIEW==="copy"&&TYPE!=="memo"&&TYPE!=="brief"; const QR=22;   // ขนาด QR (มม.)
+const isCopy=()=>VIEW==="copy"&&TYPE!=="memo"&&!FORMT(); const QR=22;   // ขนาด QR (มม.)
 let GARUDA = (()=>{try{return localStorage.getItem("thdoc_garuda")||GARUDA_DEFAULT}catch(e){return GARUDA_DEFAULT}})();
 
 // ---------- เครื่องมือ ----------
@@ -857,6 +870,16 @@ function build(){
   const dots=pre=>{let t=pre;while(measure(t+".",10)<47)t+=".";return t;}, nm=x=>(x||"").trim()?`(${x.trim()})`:"(.......................................................)";
   F.push({kind:"stext",x:72.8,y:BT.staffY,w:70,h:26,pt:10,lh:4.0,gaps:[0,0,2.1,0,0],lines:[dots("จนท."),nm(D.staff),dots("พิมพ์/ทาน"),nm(D.typist2),(D.bdate||"").trim()||briefToday()]});
  }
+ if(TYPE==="repair"){   // R-103 แบบแจ้งซ่อม: หัวบันทึกแบบกระชับ (เหมือนบันทึกย่อ) + ตารางฟอร์ม 6 ส่วน
+  const h=15.9,w=h*GARUDA_RATIO;F.push({kind:"img",x:28.3,y:8.5,w,h});
+  F.push({kind:"text",x:64.2,y:13.8,w:100,h:12,text:"บันทึกข้อความ",pt:28,b:false,align:"center"});
+  { const H=measure("ส่วนราชการ",16,false)+measure("  ");
+    para({runs:[R("ส่วนราชการ"),TAB,R(normTel(D.org||""))],indL:H,hang:H,tabAt:H,kind:"label",before:0}); }
+  para({runs:[R("ที่"),R("  "+normNo(D.no)),TAB,R("วันที่"),R("  "+thaiDate(D.date))],tabAt:76.2,kind:"abs"});
+  labelList("เรื่อง",[D.subject||""],0,false,16,false);
+  labelList(D.sal||"เรียน",[D.to||""],6,false);
+  para({runs:[],kind:"rtab",rt:repairRows(),before:6});
+ }
  if(TYPE==="stamp"){
   head3();
   para({runs:[R("ที่ "+normNo(D.no))],before:TOP});
@@ -955,6 +978,7 @@ function justify(root){   // เพิ่มระยะ "ระหว่าง�
  }
 }
 function paraHTML(p){
+ if(p.kind==="rtab")return `<div style="margin-top:${p.before}pt">${rtabHTML(p.rt)}</div>`;
  if(p.kind==="btab")return `<div style="position:relative;height:0;margin-top:${p.before}pt">${btabHTML(p.btab)}</div>`;
  const st=[`margin-top:${p.before}pt`,`padding-left:${p.indL}mm`,`padding-right:${p.indR}mm`,
   `text-indent:${p.first?p.first:(p.hang?-p.hang:0)}mm`,`text-align:${p.jc==="dist"?"justify":p.jc}`];
@@ -1043,10 +1067,10 @@ function update(){
   return document.getElementById("content").offsetHeight*25.4/96;};
  const bb=F.find(f=>f.kind==="block"&&f.mode==="bottom"), LIM=252-(bb?blockH(bb)+4:0);
  AUTOF=0; let hmm=render(), fitMsg="";
- if(D.fit1&&TYPE!=="brief"&&hmm>LIM&&hmm<252*1.15){const base=lspF();
+ if(D.fit1&&!FORMT()&&hmm>LIM&&hmm<252*1.15){const base=lspF();
   for(const f of [0.97,0.95,0.93,0.9]){if(f>=base)continue;AUTOF=f;hmm=render();if(hmm<=LIM){fitMsg=`บีบระยะบรรทัดเป็น ${f} เท่า เพื่อให้จบในหน้าเดียว`;break;}}
   if(hmm>LIM){AUTOF=0;hmm=render();}}
- const pages=(hmm>252.3&&TYPE!=="brief")?paginate(pg):1, last=pages-1;
+ const pages=(hmm>252.3&&!FORMT())?paginate(pg):1, last=pages-1;
  if(TYPE==="brief"){const bt=pg.querySelector(".btab");if(bt){const z=pg.getBoundingClientRect().height/pg.offsetHeight||1,mmOf=y=>(y-pg.getBoundingClientRect().top)/z*25.4/96;
    const top=mmOf(bt.getBoundingClientRect().top);bt.style.height=(BT.bottom-top)+"mm";
    const c=document.getElementById("content");if(mmOf(c.getBoundingClientRect().bottom)>BT.staffY-1)WARN.push("ความเห็นเจ้าหน้าที่ยาวเกินช่อง (ทับส่วนผู้จัดทำ) — กรุณาสรุปให้สั้นลง");}}
@@ -1126,6 +1150,70 @@ function anchorXML(f,id,img){
  const tp=`<w:p><w:pPr><w:spacing w:before="0" w:after="0"/><w:jc w:val="${jc}"/></w:pPr><w:r>${rPr({sz:f.pt,b:f.b,color:f.color})}<w:t xml:space="preserve">${xe(f.text)}</w:t></w:r></w:p>`;
  return `<w:r><mc:AlternateContent><mc:Choice Requires="wps"><w:drawing>${head}<a:graphic><a:graphicData uri="http://schemas.microsoft.com/office/word/2010/wordprocessingShape"><wps:wsp><wps:cNvSpPr txBox="1"/><wps:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${EMU(f.w)}" cy="${EMU(f.h)}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/><a:ln><a:noFill/></a:ln></wps:spPr><wps:txbx><w:txbxContent>${tp}</w:txbxContent></wps:txbx><wps:bodyPr rot="0" vert="horz" wrap="none" lIns="0" tIns="0" rIns="0" bIns="0" anchor="t" anchorCtr="0"><a:noAutofit/></wps:bodyPr></wps:wsp></a:graphicData></a:graphic></wp:anchor></w:drawing></mc:Choice></mc:AlternateContent></w:r>`;
 }
+// ---------- R-103 แบบแจ้งซ่อม: โครงตาราง (ใช้ร่วมกันทั้งพรีวิว/PDF และ Word) ----------
+// แถว: {hd} = หัวส่วน (พื้นเทา) · {ls:[บรรทัด]} = เนื้อหาเต็มความกว้าง · {two:[[บรรทัด],[บรรทัด]]} = 2 ช่อง
+// บรรทัด: {g:[ชิ้น], b:ก่อน(pt), a:หลัง(pt), ind:(มม.), jc}  ชิ้น: {t,b} ข้อความ · {tab:x,ld} จุดไข่ปลาถึงตำแหน่ง x มม. · {cb:on} ช่องเลือก
+const RF={pt:15,W:160,pad:1.9,pad2:5,cw:156.2,cw2:70};
+function repairRows(){const T=(t,b)=>({t:t||"",b}),TB=(x,ld=true)=>({tab:x,ld}),CB=on=>({cb:!!on});
+ const sel=(k)=>Array.isArray(D[k])?D[k]:[];
+ const cbs=(opts,k,other)=>{const g=[],on=sel(k);opts.forEach((o,i)=>{if(i)g.push(T("    "));g.push(CB(on.includes(o)),T(" "+o));});
+  if(other!==undefined){g.push(T(other?" "+other:""),TB(RF.cw));}return g;};
+ const wrap=(label,v,w0,w)=>{   // ข้อความยาว: บรรทัดแรกต่อจากหัวข้อ บรรทัดต่อไปเต็มช่อง
+  const out=[],words=segWords(v||"");let cur="",lim=w0-measure(label,RF.pt)-3;
+  for(const o of words){const x=o.t;if(cur&&measure(cur+x,RF.pt)>lim){out.push(cur);cur=x.replace(/^\s+/,"");lim=w-3;}else cur+=x;}
+  out.push(cur);return out;};
+ const lines=(label,v,w,extra=0)=>{const L=wrap(label,v,w,w);while(L.length<1+extra)L.push("");return L.map((x,i)=>({g:[...(i===0?[T(label)]:[]),T(i===0&&x?" "+x:x),TB(w)]}));};
+ const sigCol=(title,opts,k,note,nm,ps)=>{const L=[{g:[T(title,true)],b:3,jc:"center"},{g:cbs(opts,k),b:2,a:2,jc:"center"}];
+  const nl=lines("ความเห็นเพิ่มเติม",D[note],RF.cw2,1);nl[0].b=3;L.push(...nl);
+  L.push({g:[T("ลงชื่อ"),TB(RF.cw2)],b:14});
+  L.push((D[nm]||"").trim()?{g:[T("("+D[nm].trim()+")")],jc:"center"}:{g:[T("("),TB(64.7),T(")")],ind:3.5});
+  L.push({g:[T("ตำแหน่ง"),T((D[ps]||"").trim()?" "+D[ps].trim():""),TB(RF.cw2)]},{g:[T("วันที่"),TB(RF.cw2)],a:3});return L;};
+ const tel=normTel(D.rtel||"");
+ const d3=lines("รายละเอียดเพิ่มเติม",D.rdetail,RF.cw), c4=lines("สาเหตุที่พบ",D.rcause,RF.cw);c4[0].b=3;
+ return [
+  {hd:"ส่วนที่ ๑  ผู้แจ้ง"},
+  {ls:[{g:[T("ชื่อ-สกุล"),T(" "+(D.rname||"").trim()),TB(82.9),T("ตำแหน่ง"),T(" "+(D.rpos||"").trim()),TB(RF.cw)],b:3},
+       {g:[T("กลุ่มงาน"),T(" "+(D.rgroup||"").trim()),TB(70.5),T("โทร."),T(" "+tel),TB(105.8),T("วันที่แจ้ง"),T(" "+(D.rdate||"").trim()),TB(RF.cw)],a:3}]},
+  {hd:"ส่วนที่ ๒  อุปกรณ์ที่ชำรุด"},
+  {ls:[{g:cbs(RDEV,"rdev",(D.rdevx||"").trim()),b:3},
+       {g:[T("ยี่ห้อ/รุ่น"),T(" "+(D.rbrand||"").trim()),TB(75.8),T("หมายเลขครุภัณฑ์"),T(" "+(D.rasset||"").trim()),TB(RF.cw)]},
+       {g:[T("สถานที่ติดตั้ง  ห้อง"),T(" "+(D.rroom||"").trim()),TB(105.8),T("ชั้น"),T(" "+(D.rfloor||"").trim()),TB(RF.cw)],a:3}]},
+  {hd:"ส่วนที่ ๓  อาการชำรุด"},
+  {ls:[{g:cbs(RSYM,"rsym",(D.rsymx||"").trim()),b:3},...d3,{g:[T("ลงชื่อ"),TB(138.5),T("ผู้แจ้ง")],ind:80,b:10,a:3}]},
+  {hd:"ส่วนที่ ๔  ผลการตรวจสอบ (เจ้าหน้าที่ไอที)"},
+  {ls:[...c4,{g:[T("การดำเนินการ   "),...cbs(RACT,"ract")]},{g:[T("ลงชื่อ"),TB(133.2),T("ผู้ตรวจสอบ")],ind:69.4,b:10},
+       (D.itName||"").trim()?{g:[T("("+D.itName.trim()+")")],ind:69.4,jc:"center"}:{g:[T("("),TB(130),T(")")],ind:75},
+       {g:[T("ตำแหน่ง "+(D.itPos||"").trim())],ind:69.4,jc:"center",a:3}]},
+  {hd:"ส่วนที่ ๕  การพิจารณา"},
+  {two:[sigCol("ความเห็นผู้บังคับบัญชาชั้นต้น",RSUP,"rsup","rsupNote","supName","supPos"),sigCol("คำสั่งหัวหน้าสำนักงานจังหวัดยะลา",RCH,"rchief","rchiefNote","chiefName","chiefPos")]},
+  {hd:"ส่วนที่ ๖  ผลการซ่อมและรับคืน"},
+  {ls:[{g:[T("วันที่ซ่อมเสร็จ"),T(" "+(D.rdone||"").trim()),TB(61.7),T("ผล   "),...cbs(RRES,"rres")],b:3},
+       {g:[T("ลงชื่อ"),TB(58.5),T("ผู้ส่งคืน"),TB(80,false),T("ลงชื่อ"),TB(138.5),T("ผู้รับคืน")],b:10,a:3}]}];}
+const rLH=()=>RF.pt*(/IT/.test(D.font)?1.10:1.297)*1.05;   // ระยะบรรทัดในตาราง (pt) = Word "1.05 เท่า"
+function rLineHTML(l){const lh=rLH();let h="",x=l.ind||0,grp="";
+ const piece=c=>c.cb!==undefined?cbxHTML(c.cb):`<span${c.b?' style="font-weight:bold"':""}>${esc(D.thai?thaiNum(c.t):c.t).replace(/ /g,"&nbsp;")}</span>`;
+ for(const c of l.g){if(c.tab!==undefined){h+=`<span style="display:inline-flex;width:${Math.max(0,c.tab-x)}mm;overflow:visible">${grp}${c.ld?'<span class="rld">'+".".repeat(400)+"</span>":""}</span>`;grp="";x=c.tab;}else grp+=piece(c);}
+ h+=grp;
+ return `<div style="margin:${l.b||0}pt 0 ${l.a||0}pt ${l.jc==="center"?0:(l.ind||0)}mm;${l.jc==="center"&&l.ind?`padding-left:${l.ind}mm;`:""}height:${lh}pt;line-height:${lh}pt;white-space:nowrap;text-align:${l.jc||"left"};text-indent:0">${h}</div>`;}
+function rtabHTML(rows){let h=`<table class="rtab" style="width:${RF.W}mm;border-collapse:collapse;table-layout:fixed;font-size:${RF.pt}pt;text-indent:0"><colgroup><col style="width:${RF.W/2}mm"><col style="width:${RF.W/2}mm"></colgroup>`;
+ const td=(ls,pad,span)=>`<td${span?' colspan="2"':""} style="border:1px solid #000;padding:0 ${pad}mm;vertical-align:top">${ls.map(rLineHTML).join("")}</td>`;
+ for(const r of rows){if(r.hd)h+=`<tr><td colspan="2" style="border:1px solid #000;background:#d9d9d9;padding:2pt ${RF.pad}mm 3pt;font-weight:bold;line-height:${rLH()}pt">${esc(D.thai?thaiNum(r.hd):r.hd)}</td></tr>`;
+  else if(r.ls)h+=`<tr>${td(r.ls,RF.pad,true)}</tr>`;else h+=`<tr>${td(r.two[0],RF.pad2)}${td(r.two[1],RF.pad2)}</tr>`;}
+ return h+"</table>";}
+function repairXML(P,F,fl){const A=P.findIndex(p=>p.kind==="rtab"),rows=P[A].rt,X=mm=>TW(mm),lh=Math.round(rLH()*20);
+ const head=P.slice(0,A).map((p,i)=>pXML(p,i===0?fl:"",P[i+1])).join("");
+ const run=c=>c.cb!==undefined?`<w:r><w:rPr><w:rFonts w:ascii="Segoe UI Symbol" w:hAnsi="Segoe UI Symbol" w:eastAsia="Segoe UI Symbol" w:cs="Segoe UI Symbol"/><w:sz w:val="26"/><w:szCs w:val="26"/></w:rPr><w:t>${c.cb?"☑":"☐"}</w:t></w:r>`:c.tab!==undefined?`<w:r>${rPr({sz:RF.pt})}<w:tab/></w:r>`:`<w:r>${rPr({sz:RF.pt,b:c.b})}<w:t xml:space="preserve">${xe(D.thai?thaiNum(c.t):c.t)}</w:t></w:r>`;
+ const para=(l,cw)=>{const tabs=l.g.filter(c=>c.tab!==undefined);
+  return `<w:p><w:pPr>${tabs.length?`<w:tabs>${tabs.map(c=>`<w:tab w:val="${Math.abs(c.tab-cw)<0.5?"right":"left"}"${c.ld?' w:leader="dot"':""} w:pos="${X(c.tab)}"/>`).join("")}</w:tabs>`:""}<w:spacing w:before="${Math.round((l.b||0)*20)}" w:after="${Math.round((l.a||0)*20)}" w:line="${lh}" w:lineRule="exact"/><w:ind w:left="${X(l.ind||0)}" w:right="0"/><w:jc w:val="${l.jc||"left"}"/></w:pPr>${l.g.map(run).join("")}</w:p>`;};
+ const B=`<w:tcBorders><w:top w:val="single" w:sz="4" w:space="0" w:color="000000"/><w:left w:val="single" w:sz="4" w:space="0" w:color="000000"/><w:bottom w:val="single" w:sz="4" w:space="0" w:color="000000"/><w:right w:val="single" w:sz="4" w:space="0" w:color="000000"/></w:tcBorders>`;
+ const tc=(inner,w,span,pad,shade)=>`<w:tc><w:tcPr><w:tcW w:w="${X(w)}" w:type="dxa"/>${span?'<w:gridSpan w:val="2"/>':""}${B}${shade?'<w:shd w:val="clear" w:color="auto" w:fill="D9D9D9"/>':""}<w:tcMar><w:left w:w="${X(pad)}" w:type="dxa"/><w:right w:w="${X(pad)}" w:type="dxa"/></w:tcMar></w:tcPr>${inner}</w:tc>`;
+ let t=`<w:tbl><w:tblPr><w:tblW w:w="${X(RF.W)}" w:type="dxa"/><w:tblInd w:w="0" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="0" w:type="dxa"/><w:left w:w="0" w:type="dxa"/><w:bottom w:w="0" w:type="dxa"/><w:right w:w="0" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid><w:gridCol w:w="${X(RF.W/2)}"/><w:gridCol w:w="${X(RF.W/2)}"/></w:tblGrid>`;
+ for(const r of rows){t+=`<w:tr><w:trPr><w:cantSplit/></w:trPr>`;
+  if(r.hd)t+=tc(para({g:[{t:r.hd,b:true}],b:2,a:3},RF.cw),RF.W,true,RF.pad,true);
+  else if(r.ls)t+=tc(r.ls.map(l=>para(l,RF.cw)).join(""),RF.W,true,RF.pad);
+  else t+=r.two.map(c=>tc(c.map(l=>para(l,RF.cw2)).join(""),RF.W/2,false,RF.pad2)).join("");
+  t+=`</w:tr>`;}
+ return head+t+`</w:tbl><w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="20" w:lineRule="exact"/></w:pPr></w:p>`;}
 // R-100: บันทึกย่อใน Word = ตารางจริง 2 แถว (หัวตาราง / เนื้อหา) ตามผัง BT เดียวกับพรีวิว
 function briefXML(P,F,fl){const A=P.findIndex(p=>p.kind==="btab"), t=P[A].btab, prop=t.prop||[];
  const X=mm=>TW(mm), ex=mm=>`w:line="${X(mm)}" w:lineRule="exact"`, BDR=s=>`<w:pBdr>${s.split(",").map(k=>`<w:${k} w:val="single" w:sz="4" w:space="0" w:color="auto"/>`).join("")}</w:pBdr>`;
@@ -1158,9 +1246,9 @@ function makeDocx(){
  const qrF=F.find(f=>f.kind==="block"&&f.qr); QRIMG=qrF?dataURLbytes(qrF.qr):null;
  let fl="";F.forEach((f,i)=>{if(!(f.kind==="block"||f.kind==="initials"||f.kind==="btab"))fl+=anchorXML(f,i+1,img);});   // btab = ตารางบันทึกย่อ สร้างเป็นตารางจริงใน briefXML ไม่ใช่รูปลอย
  const fbAt=i=>F.map((f,j)=>((f.kind==="block"||f.kind==="initials")&&(f.at!==undefined?f.at:P.length-1)===i)?anchorXML(f,j+1,img):"").join("");
- const body=TYPE==="brief"?briefXML(P,F,fl):P.map((p,i)=>pXML(p,(i===0?fl:"")+fbAt(i),P[i+1])).join("");
+ const body=TYPE==="brief"?briefXML(P,F,fl):TYPE==="repair"?repairXML(P,F,fl):P.map((p,i)=>pXML(p,(i===0?fl:"")+fbAt(i),P[i+1])).join("");
  const NS=`xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture" xmlns:wps="http://schemas.microsoft.com/office/word/2010/wordprocessingShape" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"`;
- const doc=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document ${NS}><w:body>${body}<w:sectPr><w:headerReference w:type="default" r:id="rIdHdr"/><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="${TW(25)}" w:right="${TW(20)}" w:bottom="${TW(TYPE==="brief"?4:20)}" w:left="${TW(30)}" w:header="${TW(12)}" w:footer="${TW(10)}" w:gutter="0"/><w:pgNumType w:fmt="${D.thai?"thaiNumbers":"decimal"}"/><w:titlePg/></w:sectPr></w:body></w:document>`;
+ const doc=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document ${NS}><w:body>${body}<w:sectPr><w:headerReference w:type="default" r:id="rIdHdr"/><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="${TW(25)}" w:right="${TW(20)}" w:bottom="${TW(FORMT()?4:20)}" w:left="${TW(30)}" w:header="${TW(12)}" w:footer="${TW(10)}" w:gutter="0"/><w:pgNumType w:fmt="${D.thai?"thaiNumbers":"decimal"}"/><w:titlePg/></w:sectPr></w:body></w:document>`;
  const fmt=D.thai?"ThaiArabic":"Arabic";
  const hdr=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:hdr ${NS}><w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:r>${rPr({})}<w:t xml:space="preserve">- </w:t></w:r><w:r>${rPr({})}<w:fldChar w:fldCharType="begin"/></w:r><w:r>${rPr({})}<w:instrText xml:space="preserve"> PAGE </w:instrText></w:r><w:r>${rPr({})}<w:fldChar w:fldCharType="separate"/></w:r><w:r>${rPr({})}<w:t>2</w:t></w:r><w:r>${rPr({})}<w:fldChar w:fldCharType="end"/></w:r><w:r>${rPr({})}<w:t xml:space="preserve"> -</w:t></w:r></w:p></w:hdr>`;
  const styles=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="${xe(D.font)}" w:hAnsi="${xe(D.font)}" w:eastAsia="${xe(D.font)}" w:cs="${xe(D.font)}"/><w:sz w:val="32"/><w:szCs w:val="32"/><w:lang w:val="en-US" w:eastAsia="en-US" w:bidi="th-TH"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="0" w:line="240" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style></w:styles>`;
@@ -1198,7 +1286,8 @@ SAMPLE.brief={"org": "สำนักงานจังหวัดยะลา 
 
 // ---------- เริ่มทำงาน ----------
 // ---------- R-75: ข้อมูลสำคัญต้องครบก่อนดาวน์โหลด/พิมพ์ ----------
-const REQ={ext:["no","addr","date","subject","to","secs","sig","owner"],memo:["org","no","date","subject","to","secs","sig"],stamp:["no","to","secs","sender","date","owner"],order:["org","subject","secs","date","sig"],brief:["org","no","date","subject","to","propose","body"]};
+SAMPLE.repair=Object.assign({},RDEF,{no:"ยล 0017.1/1234",rname:"นางสาวสมใจ  ใจดี",rpos:"นักจัดการงานทั่วไปปฏิบัติการ",rgroup:"กลุ่มงานอำนวยการ",rtel:"073212345",rdate:"30 พ.ย. 2569",rdev:["คอมพิวเตอร์ตั้งโต๊ะ","จอภาพ"],rdevx:"",rbrand:"Lenovo ThinkCentre M70t",rasset:"7440-001-0001/66",rroom:"ห้องประชุมศรียะลา",rfloor:"2",rsym:["เปิดไม่ติด/ไม่มีไฟเข้า"],rsymx:"",rdetail:"กดปุ่มเปิดเครื่องแล้วไม่มีไฟเข้า พัดลมไม่หมุน ลองเปลี่ยนสายไฟแล้วยังเปิดไม่ติด",rcause:"แหล่งจ่ายไฟ (Power Supply) ชำรุด",ract:["เปลี่ยนอะไหล่"]});
+const REQ={ext:["no","addr","date","subject","to","secs","sig","owner"],memo:["org","no","date","subject","to","secs","sig"],stamp:["no","to","secs","sender","date","owner"],order:["org","subject","secs","date","sig"],brief:["org","no","date","subject","to","propose","body"],repair:["org","no","date","subject","to","rname","rpos","rgroup","rdev","rsym"]};
 function reqMissing(){const out=[],lab={};for(const f of TYPES[TYPE].fields)lab[f[0]]=f[1];
  const has=v=>Array.isArray(v)?v.length>0:!!String(v||"").replace(/[*_>↵\s]/g,"");
  const keys=(REQ[TYPE]||[]).slice();if(TYPE==="order"&&(D.kind||"คำสั่ง")==="คำสั่ง")keys.splice(1,0,"no");
@@ -1217,12 +1306,12 @@ function reqGate(){const m=reqMissing();
  return false;}
 function reqRefresh(){const box=document.getElementById("reqbox");if(box&&box.style.display==="block"){const m=reqMissing();if(!m.length){box.style.display="none";document.querySelectorAll("#form .f.req-miss").forEach(x=>x.classList.remove("req-miss"));}else reqGate();}}
 document.getElementById("bDocx").onclick=()=>{if(reqGate())download();};
-function setView(v){VIEW=(v==="copy"&&TYPE!=="memo"&&TYPE!=="brief")?"copy":"real";
+function setView(v){VIEW=(v==="copy"&&TYPE!=="memo"&&!FORMT())?"copy":"real";
  document.getElementById("vReal").className=VIEW==="real"?"on":"";document.getElementById("vCopy").className=VIEW==="copy"?"on":"";
- document.getElementById("vCopy").disabled=TYPE==="memo"||TYPE==="brief";update();}
+ document.getElementById("vCopy").disabled=TYPE==="memo"||FORMT();update();}
 document.getElementById("vReal").onclick=()=>setView("real");
 document.getElementById("vCopy").onclick=()=>setView("copy");
-document.getElementById("bBoth").onclick=()=>{if(!reqGate())return;const v=VIEW;if(TYPE==="memo"||TYPE==="brief"){download();return;}
+document.getElementById("bBoth").onclick=()=>{if(!reqGate())return;const v=VIEW;if(TYPE==="memo"||FORMT()){download();return;}
  setView("real");download();setTimeout(()=>{setView("copy");download();setView(v);},400);};
 document.getElementById("bPrint").onclick=()=>{if(reqGate())doPrint();};
 
@@ -1265,7 +1354,7 @@ const SPELL=[
 const SP_NOTE={"$1 ๆ":"เว้นวรรคหน้าไม้ยมก (ราชบัณฑิตยสภา)","ๆ ":"เว้นวรรคหลังไม้ยมก"," ":"เว้นวรรคซ้อนเกิน 1 ช่อง"};
 const WDAY=["อาทิตย์","จันทร์","อังคาร","พุธ","พฤหัสบดี","ศุกร์","เสาร์"];
 const SKIPK=["no"];   // R-85 เลขที่หนังสือ (ตัวย่อส่วนราชการ+ตัวเลข) ไม่ต้องตรวจคำผิด
-const NAMEK=["name","drafter","typist","checker","staff","typist2"];   // ช่องชื่อคน: ไม่ทัก "ไม่พบในพจนานุกรม"
+const NAMEK=["name","drafter","typist","checker","staff","typist2","rname","itName","supName","chiefName"];   // ช่องชื่อคน: ไม่ทัก "ไม่พบในพจนานุกรม"
 function spellFields(){const out=[];const lab={};for(const [k,l] of TYPES[TYPE].fields.concat(COMMON))lab[k]=l;
  for(const [k,l,kind] of TYPES[TYPE].fields)if(["text","area","bigarea",undefined].includes(kind)&&typeof D[k]==="string"&&k!=="sec"&&!SKIPK.includes(k))out.push({label:l,get:()=>D[k]||"",set:v=>{D[k]=v;},names:NAMEK.includes(k)});
  for(const k of ["endp"])if(D[k])out.push({label:lab[k]||k,get:()=>D[k],set:v=>{D[k]=v;}});
@@ -1399,7 +1488,7 @@ function findIssues(t){const res=dictIssues(t).concat(orthoIssues(t),moneyIssues
  const r2=r1.filter(r=>!r1.some(o=>o!==r&&o.i<=r.i&&o.i+o.w.length>=r.i+r.w.length&&o.w.length>r.w.length));       // ซ้อนกัน เก็บอันยาวกว่า
  const seen=new Set();return r2.filter(r=>{const k=r.i+"|"+r.w+"|"+r.lv;if(seen.has(k))return false;seen.add(k);return true;});}   // พจนานุกรม+รายการในตัว เจอคำเดียวกัน แสดงครั้งเดียว
 const SPIGN=new Set();
-const nameSkip=r=>r.lv==="unk"||/ต้องสงสัยว่าพิมพ์ผิด/.test(r.note||"");   // ช่องชื่อคน: ไม่เดาจากพจนานุกรม
+const nameSkip=r=>r.lv==="unk"||/^ +$/.test(r.w)||/ต้องสงสัยว่าพิมพ์ผิด/.test(r.note||"");   // ช่องชื่อคน: ไม่เดาจากพจนานุกรม
 function spellScan(){const res=[];for(const f of spellFields())for(const r of findIssues(f.get()))if(!(f.names&&nameSkip(r))&&!SPIGN.has(f.label+"|"+r.i+"|"+r.w))res.push(Object.assign({f},r));return res;}
 // แสดงเฉพาะตัวอักษรที่ต่างกัน พร้อมชื่อตัวอักษร — ตัวที่หน้าตาคล้ายกัน (ฎ/ฏ, เเ/แ) จะเห็นชัดว่าต่างตรงไหน
 const CHNAME={"ฎ":"ฎ ชฎา","ฏ":"ฏ ปฏัก","เเ":"สระเอ 2 ตัว","แ":"สระแอ","ํา":"นิคหิต + สระอา","ำ":"สระอำ"," ":"เว้นวรรค","ณ":"ณ เณร","น":"น หนู","ศ":"ศ ศาลา","ส":"ส เสือ","ษ":"ษ ฤๅษี","ต":"ต เต่า","ท":"ท ทหาร","ใ":"ไม้ม้วน ใ","ไ":"ไม้มลาย ไ","ค":"ค ควาย","ก":"ก ไก่","บ":"บ ใบไม้","พ":"พ พาน","ย":"ย ยักษ์","ร":"ร เรือ","ร์":"ร์ (ร การันต์)","ส์":"ส์ (ส การันต์)","ค์":"ค์ (ค การันต์)","ห์":"ห์","ิ":"สระอิ","ี":"สระอี","ั":"ไม้หันอากาศ","็":"ไม้ไต่คู้","่":"ไม้เอก","้":"ไม้โท","า":"สระอา","์":"ทัณฑฆาต (การันต์)","ณ์":"ณ์ (ณ การันต์)"};

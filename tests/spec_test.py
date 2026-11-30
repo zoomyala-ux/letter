@@ -21,7 +21,7 @@ with sync_playwright() as p:
     def tab(i, view="real"):
         ev(f"()=>{{document.querySelectorAll('#tabs button')[{i}].click();document.getElementById('bSample').click();setView('{view}')}}"); pg.wait_for_timeout(450)
 
-    check("R-02", ev("()=>document.querySelectorAll('#tabs button').length") == 5)
+    check("R-02", ev("()=>document.querySelectorAll('#tabs button').length") == 6)
     check("R-06", ev("()=>{const d=defaults();return d.font==='TH SarabunIT๙'&&d.thai===true}"))
     check("R-10", ev("()=>{const {F}=build();const g=F.find(f=>f.kind==='img');return Math.abs(GARUDA_RATIO-167/177)<0.001&&g&&g.h===30&&Math.abs(g.x+g.w/2-105)<0.1}"))
     check("R-14", ev("()=>/^\\s+\\S+ (พ\\.ศ\\. )?\\d{4}$/.test(thaiDate('2026-11-06'))&&!/\\d\\s+พฤศ/.test(thaiDate('2026-11-06'))"))
@@ -204,6 +204,14 @@ with sync_playwright() as p:
     check("R-89", r89==["1","0",True], "ตัวอย่างมีคำผิด 1 จุด → ป้าย 1, แก้แล้ว → 0 (ช่องชื่อคนไม่นับ) "+str(r89))
     check("R-91", pg.evaluate("()=>{localStorage.setItem('thdoc_signers',JSON.stringify([{name:'ทดสอบ',pos:'ก'}]));const a=allStore();return !!a.thdoc_signers&&!('thdoc_drafts' in a)}"), "ส่งออกรวมรายชื่อผู้ลงนาม/ประวัติ/พจนานุกรมผู้ใช้")
     check("R-92", pg.evaluate("()=>/github.com.zoomyala-ux.letter.issues/.test(FB_REPO)"), "แจ้งปัญหาไปที่ repo zoomyala-ux")
+    r103 = pg.evaluate("""async()=>{const bs=[...document.querySelectorAll('#tabs button')];bs[bs.length-1].click();document.getElementById('bSample').click();await new Promise(r=>setTimeout(r,500));
+      const t=document.querySelector('#page .rtab');const pages=document.querySelectorAll('#page .content').length;
+      const cbOn=document.querySelectorAll('#page .rtab .cbx').length, on=[...document.querySelectorAll('#page .rtab .cbx')].filter(x=>x.textContent).length;
+      const z=makeDocx();const u=z instanceof Blob?new Uint8Array(await z.arrayBuffer()):z;const x=new TextDecoder().decode(u);
+      const miss=(()=>{const o=D.rname;D.rname='';const m=reqMissing().some(r=>r.k==='rname');D.rname=o;return m})();
+      return [TYPES[TYPE].name==='แจ้งซ่อม', !!t, t&&t.getBoundingClientRect().height>500, on===4&&cbOn===18, /<w:tbl>/.test(x)&&(x.match(/w:fill="D9D9D9"/g)||[]).length===6, /☑/.test(x)&&!/NaN|undefined/.test(x), miss, NAMEK.includes('rname')]}""")
+    check("R-103", all(r103), "แบบแจ้งซ่อม: แท็บ/ตารางพรีวิว/ช่องเลือก/Word ตารางจริง 6 ส่วน/ข้อมูลบังคับ "+str(r103))
+    ev("()=>{document.querySelectorAll('#tabs button')[0].click()}")
     check("ERR", not errs, "; ".join(errs[:3]))
     b.close()
 
