@@ -9,7 +9,7 @@
  */
 var SESSION_DAYS = 30, MAX_FAIL = 5, LOCK_MIN = 10, CHUNK = 45000, NCHUNK = 8;
 var HDR = {
-  users: ['user', 'name', 'salt', 'hash', 'role', 'active', 'created', 'lastLogin', 'note'],  // active: 1=ใช้งาน 0=ปิด p=รออนุมัติ
+  users: ['user', 'name', 'salt', 'hash', 'role', 'active', 'created', 'lastLogin', 'note', 'prefix', 'first', 'last', 'pos', 'org', 'tel', 'email'],  // user = เลขบัตรประชาชน 13 หลัก (R-108)  // active: 1=ใช้งาน 0=ปิด p=รออนุมัติ
   docs:  ['id', 'user', 'type', 'title', 'status', 'updated', 'created'].concat(chunkCols()),
   sess:  ['token', 'user', 'expires']
 };
@@ -124,16 +124,15 @@ function ufind(q) {
   if (s.length < 1) return { ok: true, users: [] };
   for (var i = 1; i < v.length && out.length < 20; i++) {
     if (String(v[i][0]).toLowerCase().indexOf(s) >= 0 || String(v[i][1]).toLowerCase().indexOf(s) >= 0)
-      out.push({ user: v[i][0], name: v[i][1], role: v[i][4], active: String(v[i][5]) === '1', pending: String(v[i][5]) === 'p', note: v[i][8] || '', lastLogin: +v[i][7] || 0 });
+      out.push(info(v[i]));
   }
   return { ok: true, users: out };
 }
 function uadd(q) {
   var u = norm(q.u);
-  if (!/^[a-z0-9._-]{3,30}$/.test(u)) return { ok: false, err: 'ชื่อผู้ใช้ใช้ a-z 0-9 . _ - ยาว 3-30 ตัว' };
-  if (findUser(u)) return { ok: false, err: 'มีชื่อผู้ใช้นี้แล้ว' };
-  if (String(q.pw || '').length < 6) return { ok: false, err: 'รหัสผ่านต้องมีอย่างน้อย 6 ตัว' };
-  addUser_(u, String(q.name || u).slice(0, 100), q.pw, q.role === 'admin' ? 'admin' : 'user');
+  var e = checkProfile(u, q); if (e) return { ok: false, err: e };
+  if (findUser(u)) return { ok: false, err: 'มีเลขบัตรประชาชนนี้ในระบบแล้ว' };
+  addUser_(u, fullName(q), q.pw, q.role === 'admin' ? 'admin' : 'user', '1', profile(q));
   return { ok: true };
 }
 function uset(me, q) {
@@ -147,28 +146,51 @@ function uset(me, q) {
   CacheService.getScriptCache().remove('fail_' + r.v.user);
   return { ok: true };
 }
-function addUser_(u, name, pw, role, active, note) {
-  var salt = Utilities.getUuid();
-  sh('users').appendRow([u, name, salt, hash(salt, pw), role, active || '1', String(Date.now()), '', note || '']);
+function addUser_(u, name, pw, role, active, p) {
+  var salt = Utilities.getUuid(); p = p || {};
+  sh('users').appendRow([u, name, salt, hash(salt, pw), role, active || '1', String(Date.now()), '', '', p.prefix || '', p.first || '', p.last || '', p.pos || '', p.org || '', p.tel || '', p.email || '']);
+}
+/* ---------- ข้อมูลผู้ใช้ (R-108): ชื่อผู้ใช้ = เลขบัตรประชาชน 13 หลัก ---------- */
+function validId(d) {
+  if (!/^\d{13}$/.test(d)) return false;
+  var s = 0; for (var i = 0; i < 12; i++) s += +d[i] * (13 - i);
+  return (11 - s % 11) % 10 === +d[12];
+}
+function clean(x, n) { return String(x || '').replace(/\s+/g, ' ').trim().slice(0, n || 100); }
+function profile(q) { return { prefix: clean(q.prefix, 30), first: clean(q.first, 60), last: clean(q.last, 60), pos: clean(q.pos), org: clean(q.org, 150), tel: String(q.tel || '').replace(/\D/g, '').slice(0, 10), email: clean(q.email, 100) }; }
+function fullName(q) { var p = profile(q); return (p.prefix + p.first + ' ' + p.last).trim(); }
+function checkProfile(u, q) {
+  if (!validId(u)) return 'เลขบัตรประชาชนไม่ถูกต้อง (ต้องเป็นตัวเลข 13 หลัก)';
+  var p = profile(q);
+  if (!p.prefix) return 'เลือกคำนำหน้า';
+  if (!p.first || !p.last) return 'กรอกชื่อและนามสกุล';
+  if (!p.pos) return 'กรอกตำแหน่ง';
+  if (!p.org) return 'กรอกหน่วยงาน/สังกัด';
+  if (p.tel.length < 9) return 'กรอกเบอร์โทรศัพท์ให้ถูกต้อง';
+  if (p.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(p.email)) return 'อีเมลไม่ถูกต้อง';
+  if (String(q.pw || '').length < 6) return 'รหัสผ่านต้องมีอย่างน้อย 6 ตัว';
+  return '';
+}
+function info(r) {
+  return { user: r[0], name: r[1], role: r[4], active: String(r[5]) === '1', pending: String(r[5]) === 'p', created: +r[6] || 0, lastLogin: +r[7] || 0,
+    prefix: r[9] || '', first: r[10] || '', last: r[11] || '', pos: r[12] || '', org: r[13] || '', tel: r[14] || '', email: r[15] || '' };
 }
 /* ---------- สมัครใช้งาน (รอผู้ดูแลอนุมัติ) ---------- */
 function register(q) {
   var u = norm(q.u), c = CacheService.getScriptCache(), n = +(c.get('reg_count') || 0);
   if (n >= 30) return { ok: false, err: 'มีผู้สมัครจำนวนมาก กรุณาลองใหม่ภายหลัง' };
-  if (!/^[a-z0-9._-]{3,30}$/.test(u)) return { ok: false, err: 'ชื่อผู้ใช้ใช้ a-z 0-9 . _ - ยาว 3-30 ตัว' };
-  if (String(q.name || '').trim().length < 2) return { ok: false, err: 'กรอกชื่อ-สกุล' };
-  if (String(q.pw || '').length < 6) return { ok: false, err: 'รหัสผ่านต้องมีอย่างน้อย 6 ตัว' };
-  if (findUser(u)) return { ok: false, err: 'มีชื่อผู้ใช้นี้แล้ว กรุณาเลือกชื่ออื่น' };
+  var e = checkProfile(u, q); if (e) return { ok: false, err: e };
+  if (findUser(u)) return { ok: false, err: 'เลขบัตรประชาชนนี้สมัครไว้แล้ว' };
   var v = sh('users').getDataRange().getValues(), pend = 0;
   for (var i = 1; i < v.length; i++) if (String(v[i][5]) === 'p') pend++;
   if (pend >= 50) return { ok: false, err: 'มีคำขอรออนุมัติจำนวนมาก กรุณาติดต่อผู้ดูแลระบบ' };
-  addUser_(u, String(q.name).trim().slice(0, 100), q.pw, 'user', 'p', String(q.note || '').trim().slice(0, 200));
+  addUser_(u, fullName(q), q.pw, 'user', 'p', profile(q));
   c.put('reg_count', String(n + 1), 3600);
   return { ok: true };
 }
 function upending() {
   var v = sh('users').getDataRange().getValues(), out = [];
-  for (var i = 1; i < v.length; i++) if (String(v[i][5]) === 'p') out.push({ user: v[i][0], name: v[i][1], note: v[i][8] || '', created: +v[i][6] || 0 });
+  for (var i = 1; i < v.length; i++) if (String(v[i][5]) === 'p') out.push(info(v[i]));
   return { ok: true, users: out };
 }
 function uapprove(q) {
@@ -235,7 +257,7 @@ function sh(name) {
 }
 function setCell(name, row, col, val) { sh(name).getRange(row, HDR[name].indexOf(col) + 1).setValue(val); }
 function obj(h, r) { var o = {}; h.forEach(function (k, i) { o[k] = r[i]; }); return o; }
-function norm(u) { return String(u || '').trim().toLowerCase(); }
+function norm(u) { u = String(u || '').trim().toLowerCase(); return /^[\d\s-]+$/.test(u) ? u.replace(/\D/g, '') : u; }  // เลขบัตรประชาชนพิมพ์มีขีด/เว้นวรรคได้
 function hash(salt, pw) {
   var b = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, salt + '|' + pw, Utilities.Charset.UTF_8);
   for (var i = 0; i < 999; i++) b = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, b.concat(Utilities.newBlob(salt).getBytes()));
