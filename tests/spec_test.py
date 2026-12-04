@@ -215,6 +215,26 @@ with sync_playwright() as p:
     check("R-104", pg.evaluate("""()=>{const bs=[...document.querySelectorAll('#tabs button')];bs[bs.length-1].click();const f=document.getElementById('form');
       const ok=['rname','rgroup','rbrand','rroom','itName','supName','chiefName','rdone'].every(k=>f.querySelector(`.frow > .f[data-k="${k}"]`))&&!!f.querySelector('.f[data-k="rdev"] .f[data-k="rdevx"]');
       document.querySelectorAll('#tabs button')[0].click();return ok}"""), "ฟอร์มแจ้งซ่อมกระชับ")
+    # R-105 บัญชีผู้ใช้ + cloud — ทดสอบกับ Apps Script จำลอง (tests/gas_mock.js + cloud/Code.gs)
+    pg.add_script_tag(content=open(os.path.join(os.path.dirname(__file__),'gas_mock.js'),encoding='utf-8').read())
+    r105 = pg.evaluate("""async gs=>{window.__gas=(new Function(gs+"\\nreturn {doPost:doPost,setup:setup};"))();window.__gas.setup();
+     const pw=(window.__gasLog[0].match(/รหัสผ่านชั่วคราว: (\\S+)/)||[])[1];window.__CLOUD_TEST="https://mock.test/exec";const of=window.fetch;
+     window.fetch=async(u,o)=>u===window.__CLOUD_TEST?new Response(window.__gas.doPost({postData:{contents:o.body}}).getContent()):of(u,o);
+     const w=ms=>new Promise(r=>setTimeout(r,ms)),$=id=>document.getElementById(id),o=[];document.querySelectorAll('#tabs button')[0].click();acctBtn();
+     $('drafts').style.display='flex';await cloudRender();o.push(!!$('cbLogin'));$('drafts').style.display='none';
+     $('bAcct').click();$('acU').value='admin';$('acP').value=pw;$('acLogin').click();await w(60);
+     $('auU').value='user1';$('auN').value='ผู้ใช้หนึ่ง';$('auP').value='abc123';$('auAdd').click();await w(60);
+     $('auQ').value='';$('auFind').click();await w(60);o.push($('auList').querySelectorAll('.it').length===0);
+     $('auQ').value='user1';$('auFind').click();await w(60);o.push($('auList').querySelectorAll('.it').length===1);
+     $('acOut').click();await w(60);$('acU').value='user1';$('acP').value='abc123';$('acLogin').click();await w(60);$('acClose').click();
+     const keep=JSON.stringify(D);D.subject='ทดสอบ cloud';$('bDrafts').click();await w(80);$('cbDraft').click();await w(80);
+     D.subject='ฉบับแก้';$('cbFinal').click();await w(80);o.push($('cbList').querySelectorAll('.it').length===1&&/เสร็จแล้ว/.test($('cbList').textContent));
+     D.subject='x';$('cbList').querySelector('button.pri').click();await w(80);o.push(D.subject==='ฉบับแก้');
+     $('bAcct').click();$('acOut').click();await w(60);$('acU').value='admin';$('acP').value=pw;$('acLogin').click();await w(60);$('acClose').click();
+     $('bDrafts').click();await w(80);o.push($('cbList').querySelectorAll('.it').length===0);$('drClose').click();
+     o.push(!('cloud_sess' in allStore())&&!JSON.stringify(window.__gasSheets.users.d).includes('abc123'));
+     $('bAcct').click();$('acOut').click();await w(60);$('acClose').click();D=JSON.parse(keep);save();renderForm();update();delete window.__CLOUD_TEST;acctBtn();return o}""",open(os.path.join(os.path.dirname(__file__),'..','cloud','Code.gs'),encoding='utf-8').read())
+    check("R-105", all(r105), "บัญชีผู้ใช้/cloud: ไม่บังคับ, ค้นหาผู้ใช้ไม่ดึงทั้งหมด, บันทึก/แก้/เปิด, แยกของใครของมัน, ไม่เก็บรหัสผ่านจริง "+str(r105))
     check("ERR", not errs, "; ".join(errs[:3]))
     b.close()
 

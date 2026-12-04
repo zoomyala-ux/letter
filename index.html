@@ -11,7 +11,9 @@ body{margin:0;font-family:var(--ui);background:#e9edf2;color:#1d2530}
 #app{display:flex;height:100vh}
 #side{width:600px;min-width:460px;max-width:48vw;background:#fff;border-right:1px solid #cfd6df;display:flex;flex-direction:column}
 #side header{padding:12px 14px;border-bottom:1px solid #e1e6ec}
-#side h1{font-size:17px;margin:0 0 8px;display:flex;align-items:center;justify-content:space-between;gap:8px}#bFb{font:inherit;font-size:12px;font-weight:400;padding:3px 9px;border:1px solid #c5cfdb;border-radius:14px;background:#fff;color:#1f5fbf;cursor:pointer;white-space:nowrap}#bFb:hover{background:#eef4fc}@media print{#bFb{display:none}}
+#side h1{font-size:17px;margin:0 0 8px;display:flex;align-items:center;justify-content:space-between;gap:8px}.hbtn{display:flex;gap:6px}#bAcct{font:inherit;font-size:12px;font-weight:400;padding:3px 9px;border:1px solid #c5cfdb;border-radius:14px;background:#fff;color:#1f5fbf;cursor:pointer;white-space:nowrap}#bAcct.on{background:#eef4fc;border-color:#9bb8e3}@media print{#bAcct{display:none}}
+#acct .row{display:flex;gap:6px;margin:6px 0;flex-wrap:wrap;align-items:center}#acct input,#acct select{font:inherit;font-size:14px;padding:5px 8px;border:1px solid #c5cfdb;border-radius:6px}#acct .msg{min-height:18px;font-size:13px;margin:4px 0}#acct .msg.err{color:#b42318}#acct .msg.ok{color:#18794e}#acct h4{margin:12px 0 4px;font-size:14px}.cb-note{font-size:12.5px;color:#6b7684}#cloudBox{border:1px solid #d6e2f3;background:#f6f9fe;border-radius:8px;padding:8px 10px;margin-bottom:12px}#cloudBox .st{font-size:11px;border-radius:4px;padding:1px 6px;margin-left:6px}#cloudBox .st.draft{background:#fff3b0}#cloudBox .st.final{background:#d6f5e3}
+#bFb{font:inherit;font-size:12px;font-weight:400;padding:3px 9px;border:1px solid #c5cfdb;border-radius:14px;background:#fff;color:#1f5fbf;cursor:pointer;white-space:nowrap}#bFb:hover{background:#eef4fc}@media print{#bFb{display:none}}
 .tabs{display:flex;flex-wrap:wrap;gap:4px}
 .tabs button{border:1px solid #c5cfdb;background:#f5f7fa;border-radius:6px;padding:5px 9px;font:inherit;font-size:13px;cursor:pointer}
 .tabs button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
@@ -106,11 +108,11 @@ select.hist{font-size:11.5px;padding:0 2px;margin-left:6px;border:1px solid #d5d
 .reqm{color:#d92d20;font-weight:700;margin-right:2px}
 #reqbox{display:none;margin:0 0 6px;padding:7px 10px;border:1px solid #f0b4b4;background:#fff4f4;color:#9b1c1c;border-radius:7px;font-size:13px;line-height:1.6}#reqbox a{color:#b42318;font-weight:600}
 #form .f.req-miss>label{color:#b42318}#form .f.req-miss input,#form .f.req-miss textarea,#form .f.req-miss select,#form .f.req-miss .pbox{border-color:#e5484d!important;box-shadow:0 0 0 2px rgba(229,72,77,.15)}
-#drafts{position:fixed;inset:0;background:rgba(20,30,45,.45);display:none;align-items:center;justify-content:center;z-index:50}
-#drafts .box{background:#fff;width:min(640px,94vw);max-height:86vh;border-radius:10px;display:flex;flex-direction:column;box-shadow:0 8px 30px rgba(0,0,0,.3)}
-#drafts .hd{padding:12px 16px;border-bottom:1px solid #e1e6ec;display:flex;justify-content:space-between;align-items:center}#drafts .bd{padding:10px 16px;overflow:auto;font-size:14px}
-#drafts button{font:inherit;font-size:13px;padding:3px 10px;border:1px solid #c5cfdb;border-radius:6px;background:#fff;cursor:pointer}#drafts button.pri{background:#1f5fbf;color:#fff;border-color:#1f5fbf}#drafts button.del{color:#a33;border-color:#e0b4b4}
-#drafts .it{border:1px solid #e1e6ec;border-radius:7px;padding:7px 9px;margin-bottom:6px;display:flex;gap:8px;align-items:center}#drafts .it .nm{flex:1;min-width:0}#drafts .it .tp{font-size:11.5px;background:#eef3fb;color:#1f5fbf;border-radius:4px;padding:1px 6px;margin-right:6px}#drafts .it .tm{font-size:12px;color:#6b7684}
+#drafts,#acct{position:fixed;inset:0;background:rgba(20,30,45,.45);display:none;align-items:center;justify-content:center;z-index:50}
+#drafts .box,#acct .box{background:#fff;width:min(640px,94vw);max-height:86vh;border-radius:10px;display:flex;flex-direction:column;box-shadow:0 8px 30px rgba(0,0,0,.3)}
+#drafts .hd,#acct .hd{padding:12px 16px;border-bottom:1px solid #e1e6ec;display:flex;justify-content:space-between;align-items:center}#drafts .bd,#acct .bd{padding:10px 16px;overflow:auto;font-size:14px}
+#drafts button,#acct button{font:inherit;font-size:13px;padding:3px 10px;border:1px solid #c5cfdb;border-radius:6px;background:#fff;cursor:pointer}#drafts button.pri,#acct button.pri{background:#1f5fbf;color:#fff;border-color:#1f5fbf}#drafts button.del,#acct button.del{color:#a33;border-color:#e0b4b4}
+#drafts .it,#acct .it{border:1px solid #e1e6ec;border-radius:7px;padding:7px 9px;margin-bottom:6px;display:flex;gap:8px;align-items:center}#drafts .it .nm,#acct .it .nm{flex:1;min-width:0}#drafts .it .tp,#acct .it .tp{font-size:11.5px;background:#eef3fb;color:#1f5fbf;border-radius:4px;padding:1px 6px;margin-right:6px}#drafts .it .tm,#acct .it .tm{font-size:12px;color:#6b7684}
 #spell .gh{margin:10px 0 6px;padding:5px 9px;border-radius:6px;font-size:14px}#spell .gh small{color:#6b7684;margin-left:6px}#spell .gh.err{background:#fdd5d5}#spell .gh.sug{background:#fde1c2}#spell .gh.unk{background:#fff3b0}
 #spell .it.err{border-left:4px solid #e02424}#spell .it.sug{border-left:4px solid #d97706}#spell .it.unk{border-left:4px solid #e5c100}
 #spell .it .ttl small{color:#6b7684}#spell .it .ctx{font-family:var(--docfont);font-size:20px;color:#222;margin:4px 0;line-height:1.35}
@@ -135,7 +137,7 @@ select.hist{font-size:11.5px;padding:0 2px;margin-left:6px;border:1px solid #d5d
 <div id="app">
  <div id="side">
   <header>
-   <h1>ระบบจัดหน้าหนังสือราชการ <button id="bFb" title="แจ้งปัญหาการใช้งาน หรือเสนอแนะเพื่อพัฒนาระบบ">💬 แจ้งปัญหา / ข้อเสนอแนะ</button></h1>
+   <h1>ระบบจัดหน้าหนังสือราชการ <span class="hbtn"><button id="bAcct" title="เข้าสู่ระบบเพื่อเก็บงานบน cloud (ไม่บังคับ)">☁ เข้าสู่ระบบ</button><button id="bFb" title="แจ้งปัญหาการใช้งาน หรือเสนอแนะเพื่อพัฒนาระบบ">💬 แจ้งปัญหา / ข้อเสนอแนะ</button></span></h1>
    <div class="tabs" id="tabs"></div><div id="ver" style="font-size:11px;color:#8a94a3;margin-top:4px"></div>
   </header>
   <div id="form"></div>
@@ -174,8 +176,9 @@ select.hist{font-size:11.5px;padding:0 2px;margin-left:6px;border:1px solid #d5d
  <div style="font-size:12.5px;color:#6b7684">ระบบแนบรุ่นโปรแกรม ประเภทหนังสือ และเบราว์เซอร์ให้อัตโนมัติ · กด "ส่ง" แล้วจะเปิดหน้า GitHub ให้ตรวจข้อความแล้วกด <b>Submit new issue</b> (ต้องเข้าสู่ระบบ GitHub)</div>
  <div style="display:flex;gap:8px;justify-content:flex-end"><button id="fbCopy">คัดลอกข้อความ</button><button id="fbSend" class="pri">ส่งไปที่ GitHub</button></div>
 </div></div></div>
-<div id="drafts" class="modal"><div class="box"><div class="hd"><b>งานที่ยังทำไม่เสร็จ</b><span><button id="drExp" title="บันทึกงานทั้งหมด พร้อมรายชื่อผู้ลงนาม ประวัติที่เคยกรอก และคำที่เพิ่มในพจนานุกรม เป็นไฟล์ ไว้ย้ายไปอีกเครื่อง/เว็บใหม่">ส่งออกไฟล์</button> <button id="drImp" title="นำงานจากไฟล์ที่ส่งออกไว้เข้ามา">นำเข้าไฟล์</button> <button id="drClose">ปิด</button></span></div>
-<div class="bd"><div style="display:flex;gap:6px;margin-bottom:10px"><input id="drName" type="text" lang="th" placeholder="ชื่องาน" style="flex:1;font:inherit;padding:5px 8px;border:1px solid #c5cfdb;border-radius:6px"><button id="drSave" class="pri">บันทึกงานนี้</button></div><div id="drList"></div><input id="drFile" type="file" accept=".json,application/json" style="display:none"></div></div></div>
+<div id="drafts" class="modal"><div class="box"><div class="hd"><b>งานที่บันทึกไว้</b><span><button id="drExp" title="บันทึกงานทั้งหมด พร้อมรายชื่อผู้ลงนาม ประวัติที่เคยกรอก และคำที่เพิ่มในพจนานุกรม เป็นไฟล์ ไว้ย้ายไปอีกเครื่อง/เว็บใหม่">ส่งออกไฟล์</button> <button id="drImp" title="นำงานจากไฟล์ที่ส่งออกไว้เข้ามา">นำเข้าไฟล์</button> <button id="drClose">ปิด</button></span></div>
+<div class="bd"><div id="cloudBox"></div><div style="font-weight:bold;margin:2px 0 6px">💻 ในเครื่องนี้</div><div style="display:flex;gap:6px;margin-bottom:10px"><input id="drName" type="text" lang="th" placeholder="ชื่องาน" style="flex:1;font:inherit;padding:5px 8px;border:1px solid #c5cfdb;border-radius:6px"><button id="drSave" class="pri">บันทึกงานนี้</button></div><div id="drList"></div><input id="drFile" type="file" accept=".json,application/json" style="display:none"></div></div></div>
+<div id="acct" class="modal"><div class="box"><div class="hd"><b>บัญชีผู้ใช้ (เก็บงานบน cloud)</b><span><button id="acClose">ปิด</button></span></div><div class="bd" id="acBody"></div></div></div>
 <div id="spell"><div class="box"><div class="hd"><b>รายการคำผิด</b><span><button id="spAll" class="pri">แก้ทั้งหมดที่เป็นคำผิด</button> <button id="spClose">ปิด</button></span></div><div class="bd" id="spList"></div><div style="padding:6px 16px 10px;font-size:11.5px;color:#8a94a3;border-top:1px solid #eef1f4">พจนานุกรม: LibreOffice th_TH (NECTEC / LEXiTRON) และ libthai — สัญญาอนุญาต LGPL · คำที่กด "✓ เป็นคำที่ถูก" จำไว้ในเครื่องนี้</div></div></div>
 <script>
 "use strict";
@@ -306,7 +309,7 @@ let TYPE = store.get("thdoc_type") || "ext";
 let D = {};
 function defaults(){return {v:DATA_VERSION,fit1:true,font:"TH SarabunIT๙",thai:true,ownerPos:"อัตโนมัติ",sal:"เรียน",kind:"คำสั่ง",date:new Date().toISOString().slice(0,10)}}
 // รุ่นของระบบ (แสดงบนหน้าจอ) และรุ่นโครงข้อมูลที่เก็บในเครื่อง — เพิ่มเลขทุกครั้งที่กฎเปลี่ยนจนค่าเก่าอาจขัดกับกฎใหม่
-const APP_VERSION="2026.11.30b", DATA_VERSION=4;
+const APP_VERSION="2026.12.04a", DATA_VERSION=4;
 function migrate(x){   // ปรับค่าที่เก็บไว้ในเครื่องให้เข้ากับกฎปัจจุบัน (ดู REQUIREMENTS.md)
  if(!x||typeof x!=="object")return {};
  const v=x.v||1;
@@ -1636,11 +1639,84 @@ function msgFlash(t){const m=document.getElementById("msg");if(!m)return;m.textC
 function drSaveCur(name){name=(name||"").trim()||drDefName();const a=drGet();const ex=a.find(x=>x.type===TYPE&&x.name===name);
  const rec={id:ex?ex.id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),type:TYPE,name,t:Date.now(),D:JSON.parse(JSON.stringify(D))};
  drSet(ex?a.map(x=>x.id===ex.id?rec:x):a.concat(rec));return rec;}
-document.getElementById("bDrafts").onclick=()=>{document.getElementById("drName").value=drDefName();drRender();document.getElementById("drafts").style.display="flex";};
+document.getElementById("bDrafts").onclick=()=>{document.getElementById("drName").value=(CDOC[TYPE]&&CDOC[TYPE].title)||drDefName();drRender();cloudRender();document.getElementById("drafts").style.display="flex";};
 document.getElementById("drClose").onclick=()=>{document.getElementById("drafts").style.display="none";};
 document.getElementById("drafts").onclick=e=>{if(e.target.id==="drafts")e.target.style.display="none";};
 document.getElementById("drSave").onclick=()=>{const r=drSaveCur(document.getElementById("drName").value);drRender();msgFlash(`บันทึกงาน "${r.name}" แล้ว`);};
 document.getElementById("drName").onkeydown=e=>{if(e.key==="Enter")document.getElementById("drSave").click();};
+// ---------- R-105 บัญชีผู้ใช้ + เก็บงานบน cloud (Google Apps Script + Google Sheet; ไม่บังคับเข้าสู่ระบบ) ----------
+// หน้าเว็บเก็บเฉพาะ token การเข้าสู่ระบบของเครื่องนี้ (ไม่ใช่รหัสผ่าน) ไม่ฝังรหัสลับใด ๆ · ผู้ใช้เห็นเฉพาะเอกสารของตัวเอง
+// ผู้ดูแลจัดการผู้ใช้โดยค้นหาทีละชื่อ — ไม่ดึงรายชื่อผู้ใช้ทั้งหมดมาที่หน้าเว็บ
+const CLOUD_URL="";
+const CL={get s(){try{return JSON.parse(localStorage.getItem("cloud_sess")||"null");}catch(e){return null;}},set s(v){try{v?localStorage.setItem("cloud_sess",JSON.stringify(v)):localStorage.removeItem("cloud_sess");}catch(e){}}};
+const cloudURL=()=>window.__CLOUD_TEST||CLOUD_URL, cloudOn=()=>/^https:\/\//.test(cloudURL());
+let CDOC={};try{CDOC=JSON.parse(sessionStorage.getItem("cloud_cur")||"{}");}catch(e){}
+const cdocSet=(k,v)=>{if(v)CDOC[k]=v;else delete CDOC[k];try{sessionStorage.setItem("cloud_cur",JSON.stringify(CDOC));}catch(e){}};
+async function cApi(op,q={}){if(!cloudOn())throw new Error("ยังไม่ได้ตั้งค่าที่เก็บ cloud");const s=CL.s;
+ let r;try{r=await fetch(cloudURL(),{method:"POST",body:JSON.stringify(Object.assign({op,t:s&&s.t},q))});}catch(e){throw new Error(navigator.onLine===false?"ไม่มีการเชื่อมต่ออินเทอร์เน็ต":"เชื่อมต่อ cloud ไม่ได้");}
+ if(!r.ok)throw new Error("เชื่อมต่อ cloud ไม่ได้ (HTTP "+r.status+")");const j=await r.json();
+ if(j.err==="auth"){CL.s=null;acctBtn();throw new Error("หมดเวลาการเข้าสู่ระบบ กรุณาเข้าสู่ระบบใหม่");}
+ if(!j.ok){const e=new Error(j.err||"ผิดพลาด");e.j=j;throw e;}return j;}
+function acctBtn(){const b=document.getElementById("bAcct");if(!b)return;const s=CL.s;b.textContent=s?"☁ "+s.name:"☁ เข้าสู่ระบบ";b.classList.toggle("on",!!s);b.style.display=cloudOn()?"":"none";}
+const acMsg=(t,ok)=>{const m=document.getElementById("acMsg");if(m){m.textContent=t||"";m.className="msg "+(ok?"ok":"err");}};
+function acctShow(){const B=document.getElementById("acBody"),s=CL.s;B.innerHTML="";
+ if(!s){B.innerHTML=`<div class="cb-note">ไม่บังคับเข้าสู่ระบบ — ใช้งานได้ตามปกติ แต่ถ้าเข้าสู่ระบบจะเก็บฉบับร่างและเอกสารที่เสร็จแล้วบน cloud เปิดแก้ไขต่อจากเครื่องไหนก็ได้ เห็นเฉพาะงานของตัวเอง · ขอบัญชีได้จากผู้ดูแลระบบ</div>
+  <div class="row"><input id="acU" placeholder="ชื่อผู้ใช้" autocomplete="username" style="flex:1"><input id="acP" type="password" placeholder="รหัสผ่าน" autocomplete="current-password" style="flex:1"><button id="acLogin" class="pri">เข้าสู่ระบบ</button></div><div id="acMsg" class="msg"></div>`;
+  const go=async()=>{const u=document.getElementById("acU").value.trim(),p=document.getElementById("acP").value;if(!u||!p){acMsg("กรอกชื่อผู้ใช้และรหัสผ่าน");return;}acMsg("กำลังเข้าสู่ระบบ…",true);
+   try{const j=await cApi("login",{u,p});CL.s={t:j.t,user:j.user,name:j.name,role:j.role};acctBtn();acctShow();msgFlash("เข้าสู่ระบบแล้ว");}catch(e){acMsg(e.message);}};
+  document.getElementById("acLogin").onclick=go;document.getElementById("acP").onkeydown=e=>{if(e.key==="Enter")go();};setTimeout(()=>{const x=document.getElementById("acU");if(x)x.focus();},50);return;}
+ B.innerHTML=`<div>เข้าสู่ระบบในชื่อ <b>${esc(s.name)}</b> <span class="cb-note">(${esc(s.user)}${s.role==="admin"?" · ผู้ดูแลระบบ":""})</span></div>
+  <div class="row"><button id="acDocs" class="pri">งานของฉันบน cloud</button><button id="acPwT">เปลี่ยนรหัสผ่าน</button><button id="acOut">ออกจากระบบ</button></div>
+  <div id="acPw" style="display:none"><div class="row"><input id="acOld" type="password" placeholder="รหัสผ่านเดิม" autocomplete="current-password"><input id="acNew" type="password" placeholder="รหัสผ่านใหม่ (อย่างน้อย 6 ตัว)" autocomplete="new-password"><button id="acPwGo" class="pri">บันทึก</button></div></div>
+  <div id="acMsg" class="msg"></div>${s.role==="admin"?`<h4>จัดการผู้ใช้</h4><div class="cb-note">ค้นหาด้วยชื่อหรือชื่อผู้ใช้ (ระบบไม่แสดงรายชื่อทั้งหมด)</div>
+  <div class="row"><input id="auQ" placeholder="ค้นหาผู้ใช้" style="flex:1"><button id="auFind">ค้นหา</button></div><div id="auList"></div>
+  <h4>เพิ่มผู้ใช้</h4><div class="row"><input id="auU" placeholder="ชื่อผู้ใช้ (a-z 0-9)" style="width:150px"><input id="auN" placeholder="ชื่อ-สกุล" style="flex:1"><input id="auP" type="text" placeholder="รหัสผ่านเริ่มต้น" style="width:140px" autocomplete="off"><select id="auR"><option value="user">ผู้ใช้</option><option value="admin">ผู้ดูแล</option></select><button id="auAdd" class="pri">เพิ่ม</button></div>`:""}`;
+ document.getElementById("acDocs").onclick=()=>{document.getElementById("acct").style.display="none";document.getElementById("bDrafts").click();};
+ document.getElementById("acPwT").onclick=()=>{const x=document.getElementById("acPw");x.style.display=x.style.display==="none"?"":"none";};
+ document.getElementById("acPwGo").onclick=async()=>{try{await cApi("chpw",{old:document.getElementById("acOld").value,pw:document.getElementById("acNew").value});acMsg("เปลี่ยนรหัสผ่านแล้ว",true);document.getElementById("acPw").style.display="none";}catch(e){acMsg(e.message);}};
+ document.getElementById("acOut").onclick=async()=>{try{await cApi("logout");}catch(e){}CL.s=null;CDOC={};cdocSet("x",null);acctBtn();acctShow();msgFlash("ออกจากระบบแล้ว");};
+ if(s.role!=="admin")return;
+ const find=async()=>{const L=document.getElementById("auList");L.innerHTML='<div class="cb-note">กำลังค้นหา…</div>';
+  try{const j=await cApi("ufind",{q:document.getElementById("auQ").value});L.innerHTML=j.users.length?"":'<div class="cb-note">ไม่พบ</div>';
+   for(const u of j.users){const r=el("div",{class:"it"});r.innerHTML=`<div class="nm"><b>${esc(u.name)}</b> <span class="cb-note">${esc(u.user)} · ${u.role==="admin"?"ผู้ดูแล":"ผู้ใช้"}${u.active?"":" · <span style='color:#b42318'>ปิดใช้งาน</span>"}${u.lastLogin?" · เข้าล่าสุด "+drFmt(u.lastLogin):""}</span></div>`;
+    const pw=el("input",{type:"text",placeholder:"รหัสใหม่",style:"width:100px",autocomplete:"off"}),bp=el("button",{},"ตั้งรหัสใหม่"),ba=el("button",{},u.active?"ปิดใช้":"เปิดใช้"),br=el("button",{},u.role==="admin"?"เป็นผู้ใช้":"เป็นผู้ดูแล");
+    const set=async(q,ok)=>{try{await cApi("uset",Object.assign({u:u.user},q));acMsg(ok,true);find();}catch(e){acMsg(e.message);}};
+    bp.onclick=()=>{if(!pw.value){pw.focus();return;}set({pw:pw.value},`ตั้งรหัสผ่านใหม่ให้ ${u.user} แล้ว`);};
+    ba.onclick=()=>set({active:!u.active},u.active?`ปิดใช้งาน ${u.user} แล้ว`:`เปิดใช้งาน ${u.user} แล้ว`);
+    br.onclick=()=>set({role:u.role==="admin"?"user":"admin"},`เปลี่ยนสิทธิ์ ${u.user} แล้ว`);
+    r.append(pw,bp,ba,br);L.appendChild(r);}}catch(e){L.innerHTML="";acMsg(e.message);}};
+ document.getElementById("auFind").onclick=find;document.getElementById("auQ").onkeydown=e=>{if(e.key==="Enter")find();};
+ document.getElementById("auAdd").onclick=async()=>{const u=document.getElementById("auU").value.trim();
+  try{await cApi("uadd",{u,name:document.getElementById("auN").value.trim(),pw:document.getElementById("auP").value,role:document.getElementById("auR").value});acMsg(`เพิ่มผู้ใช้ ${u} แล้ว`,true);["auU","auN","auP"].forEach(k=>document.getElementById(k).value="");}catch(e){acMsg(e.message);}};}
+document.getElementById("bAcct").onclick=()=>{acctShow();document.getElementById("acct").style.display="flex";};
+document.getElementById("acClose").onclick=()=>{document.getElementById("acct").style.display="none";};
+document.getElementById("acct").onclick=e=>{if(e.target.id==="acct")e.target.style.display="none";};
+// งานบน cloud ในหน้า "งานที่บันทึกไว้"
+async function cloudRender(){const B=document.getElementById("cloudBox");if(!B)return;if(!cloudOn()){B.style.display="none";return;}B.style.display="";const s=CL.s;
+ if(!s){B.innerHTML=`<div class="cb-note">☁ เก็บงานบน cloud (เปิดแก้ไขต่อจากเครื่องไหนก็ได้) ต้อง<a href="#" id="cbLogin">เข้าสู่ระบบ</a>ก่อน — ไม่บังคับ งานในเครื่องนี้ใช้ได้ตามปกติ</div>`;
+  document.getElementById("cbLogin").onclick=e=>{e.preventDefault();document.getElementById("drafts").style.display="none";document.getElementById("bAcct").click();};return;}
+ const cur=CDOC[TYPE];
+ B.innerHTML=`<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><b style="flex:1">☁ งานบน cloud ของ ${esc(s.name)}</b><button id="cbDraft">บันทึกฉบับร่าง</button><button id="cbFinal" class="pri">บันทึกฉบับเสร็จ</button></div>
+  ${cur?`<div class="cb-note">กำลังแก้ไข: <b>${esc(cur.title)}</b> — บันทึกจะเขียนทับฉบับนี้ <a href="#" id="cbNew">บันทึกเป็นฉบับใหม่แทน</a></div>`:""}<div id="cbMsg" class="cb-note"></div><div id="cbList" style="margin-top:6px"><div class="cb-note">กำลังโหลด…</div></div>`;
+ document.getElementById("cbDraft").onclick=()=>cloudSave("draft");document.getElementById("cbFinal").onclick=()=>cloudSave("final");
+ if(cur)document.getElementById("cbNew").onclick=e=>{e.preventDefault();cdocSet(TYPE,null);cloudRender();};
+ try{const j=await cApi("list");const L=document.getElementById("cbList");if(!L)return;L.innerHTML=j.docs.length?"":'<div class="cb-note">ยังไม่มีงานบน cloud</div>';
+  for(const d of j.docs){const r=el("div",{class:"it"});r.innerHTML=`<div class="nm"><span class="tp">${esc(TYPES[d.type]?TYPES[d.type].name:d.type)}</span><b>${esc(d.title)}</b><span class="st ${d.status}">${d.status==="final"?"เสร็จแล้ว":"ฉบับร่าง"}</span><div class="tm">แก้ไขล่าสุด ${drFmt(d.updated)}</div></div>`;
+   const op=el("button",{class:"pri"},"เปิด/แก้ไข");op.onclick=()=>cloudOpen(d.id);
+   const dl=el("button",{class:"del"},"ลบ");dl.onclick=async()=>{if(!dl.dataset.ok){dl.dataset.ok=1;dl.textContent="ยืนยันลบ";setTimeout(()=>{if(dl.isConnected){delete dl.dataset.ok;dl.textContent="ลบ";}},3000);return;}
+    try{await cApi("del",{id:d.id});for(const k in CDOC)if(CDOC[k].id===d.id)cdocSet(k,null);cloudRender();}catch(e){document.getElementById("cbMsg").textContent=e.message;}};
+   r.append(op,dl);L.appendChild(r);}}
+ catch(e){const L=document.getElementById("cbList");if(L)L.innerHTML="";const m=document.getElementById("cbMsg");if(m)m.textContent=e.message;if(!CL.s)cloudRender();}}
+async function cloudSave(status,asNew){const m=document.getElementById("cbMsg"),cur=asNew?null:CDOC[TYPE];
+ const title=(document.getElementById("drName").value||"").trim()||drDefName();if(m)m.textContent="กำลังบันทึก…";
+ try{const j=await cApi("save",{id:cur&&cur.id,base:cur&&cur.updated,type:TYPE,title,status,data:JSON.parse(JSON.stringify(D))});
+  cdocSet(TYPE,{id:j.id,updated:j.updated,title});msgFlash(`บันทึก "${title}" บน cloud แล้ว (${status==="final"?"ฉบับเสร็จ":"ฉบับร่าง"})`);cloudRender();}
+ catch(e){if(e.message==="conflict"){if(m){m.innerHTML='ฉบับบน cloud ถูกแก้ไขจากเครื่องอื่นหลังจากที่เปิดมา — <a href="#" id="cbAsNew">บันทึกเป็นฉบับใหม่</a> หรือ <a href="#" id="cbForce">เขียนทับ</a>';
+   document.getElementById("cbAsNew").onclick=ev=>{ev.preventDefault();cloudSave(status,true);};document.getElementById("cbForce").onclick=ev=>{ev.preventDefault();cdocSet(TYPE,Object.assign({},cur,{updated:e.j.updated}));cloudSave(status);};}}
+  else if(m)m.textContent=e.message;}}
+async function cloudOpen(id){const m=document.getElementById("cbMsg");if(m)m.textContent="กำลังเปิด…";
+ try{const j=await cApi("get",{id});drOpenType(j.type,j.data);cdocSet(j.type,{id:j.id,updated:j.updated,title:j.title});document.getElementById("drafts").style.display="none";msgFlash(`เปิด "${j.title}" จาก cloud แล้ว — แก้ไขแล้วกด "งานที่บันทึกไว้" → บันทึก เพื่อเก็บกลับ`);}
+ catch(e){if(m)m.textContent=e.message;}}
 // R-91 ส่งออกครบทุกอย่างที่เก็บในเครื่อง (งาน, ผู้ลงนาม, ประวัติที่เคยกรอก, คำที่เพิ่มในพจนานุกรม, หนังสือที่กรอกค้าง, รูปครุฑ) เพื่อย้ายเครื่อง/ย้ายเว็บ
 const allStore=()=>{const o={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith("thdoc_")&&k!=="thdoc_drafts")o[k]=localStorage.getItem(k);}}catch(e){}return o;};
 document.getElementById("drExp").onclick=()=>{const b=new Blob([JSON.stringify({app:"thdoc",v:DATA_VERSION,drafts:drGet(),all:allStore()},null,1)],{type:"application/json"});const a=el("a",{href:URL.createObjectURL(b),download:"งานหนังสือราชการ.json"});document.body.appendChild(a);a.click();a.remove();};
@@ -1672,7 +1748,7 @@ const _rf=renderForm; renderForm=function(){const _st=document.getElementById("f
  requestAnimationFrame(()=>{fitTA();fitPB();liveSpellSoon();});document.getElementById("form").scrollTop=_st;};
 load();document.documentElement.style.setProperty("--docfont",`"${D.font}","TH SarabunPSK","TH Sarabun New",sans-serif`);renderTabs();renderForm();
 (document.fonts?document.fonts.ready:Promise.resolve()).then(()=>{MCACHE.clear();update();});update();
-dictFetch();   // R-76 โหลดพจนานุกรมทันทีที่เปิดหน้า (ไม่ต้องรอคลิกแท็บ)
+acctBtn();dictFetch();   // R-76 โหลดพจนานุกรมทันทีที่เปิดหน้า (ไม่ต้องรอคลิกแท็บ)
 </script>
 </body>
 </html>
