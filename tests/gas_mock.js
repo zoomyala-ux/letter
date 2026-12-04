@@ -7,7 +7,9 @@
     setValue(x){while(d.length<a)d.push([]);d[a-1][b-1]=String(x);},getValues(){const o=[];for(let i=0;i<nr;i++){o.push([]);for(let j=0;j<nc;j++)o[i].push((d[a-1+i]||[])[b-1+j]??"");}return o;},setNumberFormat(){}};},
   appendRow(r){d.push(r.map(x=>String(x)));},deleteRow(i){d.splice(i-1,1);},setFrozenRows(){},
   getDataRange(){return{getValues:()=>d.map(r=>r.slice())};}};return S;}
- window.SpreadsheetApp={getActiveSpreadsheet:()=>({getSheetByName:n=>sheets[n]||null,insertSheet:n=>(sheets[n]=mkSheet(n))})};
+ const SS={getId:()=>"SS1",getUrl:()=>"https://docs.google.com/spreadsheets/d/SS1",getSheetByName:n=>sheets[n]||null,insertSheet:n=>(sheets[n]=mkSheet(n))};
+ window.SpreadsheetApp={create:()=>SS,openById:()=>SS,getActiveSpreadsheet:()=>SS};
+ const props={};window.PropertiesService={getScriptProperties:()=>({getProperty:k=>props[k]??null,setProperty:(k,v)=>{props[k]=v;}})};
  window.__gasSheets=sheets;
  const cache={};window.CacheService={getScriptCache:()=>({get:k=>cache[k]??null,put:(k,v)=>{cache[k]=v;},remove:k=>{delete cache[k];}})};
  window.LockService={getScriptLock:()=>({waitLock(){},releaseLock(){}})};

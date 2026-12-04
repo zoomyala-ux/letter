@@ -218,7 +218,7 @@ with sync_playwright() as p:
     # R-105 บัญชีผู้ใช้ + cloud — ทดสอบกับ Apps Script จำลอง (tests/gas_mock.js + cloud/Code.gs)
     pg.add_script_tag(content=open(os.path.join(os.path.dirname(__file__),'gas_mock.js'),encoding='utf-8').read())
     r105 = pg.evaluate("""async gs=>{window.__gas=(new Function(gs+"\\nreturn {doPost:doPost,setup:setup};"))();window.__gas.setup();
-     const pw=(window.__gasLog[0].match(/รหัสผ่านชั่วคราว: (\\S+)/)||[])[1];window.__CLOUD_TEST="https://mock.test/exec";const of=window.fetch;
+     const pw=(window.__gasLog.join(' ').match(/รหัสผ่านชั่วคราว: (\\S+)/)||[])[1];window.__CLOUD_TEST="https://mock.test/exec";const of=window.fetch;
      window.fetch=async(u,o)=>u===window.__CLOUD_TEST?new Response(window.__gas.doPost({postData:{contents:o.body}}).getContent()):of(u,o);
      const w=ms=>new Promise(r=>setTimeout(r,ms)),$=id=>document.getElementById(id),o=[];document.querySelectorAll('#tabs button')[0].click();acctBtn();
      $('drafts').style.display='flex';await cloudRender();o.push(!!$('cbLogin'));$('drafts').style.display='none';

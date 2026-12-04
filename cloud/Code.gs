@@ -1,7 +1,7 @@
 /**
  * ระบบจัดหน้าหนังสือราชการ — ที่เก็บเอกสารบน cloud (R-105)
  * Google Apps Script Web App + Google Sheet
- * ติดตั้ง: ดู cloud/README.md
+ * ติดตั้ง: ดู cloud/README.md (โปรเจกต์ Apps Script แบบแยก — setup() สร้าง Google Sheet ให้เอง)
  *   - ชีต users : ผู้ใช้ (รหัสผ่านเก็บเป็นค่าแฮช SHA-256 + salt ไม่เก็บรหัสผ่านจริง)
  *   - ชีต docs  : เอกสารของแต่ละคน (ข้อมูลฟอร์ม JSON แบ่งเก็บหลายช่องถ้ายาว)
  *   - ชีต sess  : การเข้าสู่ระบบ (token หมดอายุ 30 วัน)
@@ -17,6 +17,12 @@ function chunkCols() { var a = []; for (var i = 1; i <= NCHUNK; i++) a.push('dat
 
 /** เรียกครั้งเดียวหลังวางโค้ด: สร้างชีต + ผู้ดูแลคนแรก (ชื่อผู้ใช้ admin) */
 function setup() {
+  var P = PropertiesService.getScriptProperties();
+  if (!P.getProperty('SHEET_ID')) {
+    var nss = SpreadsheetApp.create('letter-cloud (ระบบจัดหน้าหนังสือราชการ)');
+    P.setProperty('SHEET_ID', nss.getId());
+    Logger.log('สร้าง Google Sheet: ' + nss.getUrl());
+  }
   Object.keys(HDR).forEach(sh);
   var pw = Utilities.getUuid().slice(0, 10);
   if (!findUser('admin')) {
@@ -192,7 +198,7 @@ function delDoc(me, q) {
 
 /* ---------- ทั่วไป ---------- */
 function sh(name) {
-  var ss = SpreadsheetApp.getActiveSpreadsheet(), s = ss.getSheetByName(name);
+  var ss = SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty('SHEET_ID')), s = ss.getSheetByName(name);
   if (!s) { s = ss.insertSheet(name); s.getRange(1, 1, 1, HDR[name].length).setValues([HDR[name]]); s.setFrozenRows(1); s.getRange('A:Z').setNumberFormat('@'); }
   return s;
 }
