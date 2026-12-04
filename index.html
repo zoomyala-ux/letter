@@ -312,7 +312,7 @@ let TYPE = store.get("thdoc_type") || "ext";
 let D = {};
 function defaults(){return {v:DATA_VERSION,fit1:true,font:"TH SarabunIT๙",thai:true,ownerPos:"อัตโนมัติ",sal:"เรียน",kind:"คำสั่ง",date:new Date().toISOString().slice(0,10)}}
 // รุ่นของระบบ (แสดงบนหน้าจอ) และรุ่นโครงข้อมูลที่เก็บในเครื่อง — เพิ่มเลขทุกครั้งที่กฎเปลี่ยนจนค่าเก่าอาจขัดกับกฎใหม่
-const APP_VERSION="2026.12.04c", DATA_VERSION=4;
+const APP_VERSION="2026.12.04d", DATA_VERSION=4;
 function migrate(x){   // ปรับค่าที่เก็บไว้ในเครื่องให้เข้ากับกฎปัจจุบัน (ดู REQUIREMENTS.md)
  if(!x||typeof x!=="object")return {};
  const v=x.v||1;
@@ -1650,7 +1650,7 @@ document.getElementById("drName").onkeydown=e=>{if(e.key==="Enter")document.getE
 // ---------- R-105 บัญชีผู้ใช้ + เก็บงานบน cloud (Google Apps Script + Google Sheet; ไม่บังคับเข้าสู่ระบบ) ----------
 // หน้าเว็บเก็บเฉพาะ token การเข้าสู่ระบบของเครื่องนี้ (ไม่ใช่รหัสผ่าน) ไม่ฝังรหัสลับใด ๆ · ผู้ใช้เห็นเฉพาะเอกสารของตัวเอง
 // ผู้ดูแลจัดการผู้ใช้โดยค้นหาทีละชื่อ — ไม่ดึงรายชื่อผู้ใช้ทั้งหมดมาที่หน้าเว็บ
-const CLOUD_URL="";
+const CLOUD_URL="https://script.google.com/macros/s/AKfycbyNaLq7Snij5xVk3W2gtZy2VY3WSFzPpUnjMoevoWuF9ZW4qr7c96gLvcvDDTjkOLkLVw/exec";
 const CL={get s(){try{return JSON.parse(localStorage.getItem("cloud_sess")||"null");}catch(e){return null;}},set s(v){try{v?localStorage.setItem("cloud_sess",JSON.stringify(v)):localStorage.removeItem("cloud_sess");}catch(e){}}};
 const cloudURL=()=>window.__CLOUD_TEST||CLOUD_URL, cloudOn=()=>/^https:\/\//.test(cloudURL());
 let CDOC={};try{CDOC=JSON.parse(sessionStorage.getItem("cloud_cur")||"{}");}catch(e){}
