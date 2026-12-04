@@ -9,7 +9,7 @@
 *{box-sizing:border-box}
 body{margin:0;font-family:var(--ui);background:#e9edf2;color:#1d2530}
 #app{display:flex;height:100vh}
-#side{width:600px;min-width:460px;max-width:48vw;background:#fff;border-right:1px solid #cfd6df;display:flex;flex-direction:column}
+#side{width:780px;min-width:460px;max-width:58vw;background:#fff;border-right:1px solid #cfd6df;display:flex;flex-direction:column}
 #side header{padding:12px 14px;border-bottom:1px solid #e1e6ec}
 #side h1{font-size:17px;margin:0 0 8px;display:flex;align-items:center;justify-content:space-between;gap:8px}.hbtn{display:flex;gap:6px}#bAcct{font:inherit;font-size:12px;font-weight:400;padding:3px 9px;border:1px solid #c5cfdb;border-radius:14px;background:#fff;color:#1f5fbf;cursor:pointer;white-space:nowrap}#bAcct.on{background:#eef4fc;border-color:#9bb8e3}@media print{#bAcct{display:none}}
 #acct .row{display:flex;gap:6px;margin:6px 0;flex-wrap:wrap;align-items:center}#acct input,#acct select{font:inherit;font-size:14px;padding:5px 8px;border:1px solid #c5cfdb;border-radius:6px}#acct .msg{min-height:18px;font-size:13px;margin:4px 0}#acct .msg.err{color:#b42318}#acct .msg.ok{color:#18794e}#acct h4{margin:12px 0 4px;font-size:14px}.cb-note{font-size:12.5px;color:#6b7684}#cloudBox{border:1px solid #d6e2f3;background:#f6f9fe;border-radius:8px;padding:8px 10px;margin-bottom:12px}#cloudBox .st{font-size:11px;border-radius:4px;padding:1px 6px;margin-left:6px}#cloudBox .st.draft{background:#fff3b0}#cloudBox .st.final{background:#d6f5e3}
@@ -312,7 +312,7 @@ let TYPE = store.get("thdoc_type") || "ext";
 let D = {};
 function defaults(){return {v:DATA_VERSION,fit1:true,font:"TH SarabunIT๙",thai:true,ownerPos:"อัตโนมัติ",sal:"เรียน",kind:"คำสั่ง",date:new Date().toISOString().slice(0,10)}}
 // รุ่นของระบบ (แสดงบนหน้าจอ) และรุ่นโครงข้อมูลที่เก็บในเครื่อง — เพิ่มเลขทุกครั้งที่กฎเปลี่ยนจนค่าเก่าอาจขัดกับกฎใหม่
-const APP_VERSION="2026.12.04b", DATA_VERSION=4;
+const APP_VERSION="2026.12.04c", DATA_VERSION=4;
 function migrate(x){   // ปรับค่าที่เก็บไว้ในเครื่องให้เข้ากับกฎปัจจุบัน (ดู REQUIREMENTS.md)
  if(!x||typeof x!=="object")return {};
  const v=x.v||1;
