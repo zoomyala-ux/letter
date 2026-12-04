@@ -4,7 +4,7 @@
  function mkSheet(name){const d=[];const S={name,d,
   getRange(a,b,nr,nc){if(typeof a==="string")return{setNumberFormat(){},setValues(){}};nr=nr||1;nc=nc||1;
    return{setValues(v){for(let i=0;i<nr;i++){while(d.length<a+i)d.push([]);for(let j=0;j<nc;j++)d[a-1+i][b-1+j]=String(v[i][j]);}},
-    setValue(x){while(d.length<a)d.push([]);d[a-1][b-1]=String(x);},getValues(){const o=[];for(let i=0;i<nr;i++){o.push([]);for(let j=0;j<nc;j++)o[i].push((d[a-1+i]||[])[b-1+j]??"");}return o;},setNumberFormat(){}};},
+    setValue(x){while(d.length<a)d.push([]);d[a-1][b-1]=String(x);},getValue(){return (d[a-1]||[])[b-1]??"";},getValues(){const o=[];for(let i=0;i<nr;i++){o.push([]);for(let j=0;j<nc;j++)o[i].push((d[a-1+i]||[])[b-1+j]??"");}return o;},setNumberFormat(){}};},
   appendRow(r){d.push(r.map(x=>String(x)));},deleteRow(i){d.splice(i-1,1);},setFrozenRows(){},
   getDataRange(){return{getValues:()=>d.map(r=>r.slice())};}};return S;}
  const SS={getId:()=>"SS1",getUrl:()=>"https://docs.google.com/spreadsheets/d/SS1",getSheetByName:n=>sheets[n]||null,insertSheet:n=>(sheets[n]=mkSheet(n))};

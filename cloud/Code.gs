@@ -9,7 +9,7 @@
  */
 var SESSION_DAYS = 30, MAX_FAIL = 5, LOCK_MIN = 10, CHUNK = 45000, NCHUNK = 8;
 var HDR = {
-  users: ['user', 'name', 'salt', 'hash', 'role', 'active', 'created', 'lastLogin'],
+  users: ['user', 'name', 'salt', 'hash', 'role', 'active', 'created', 'lastLogin', 'note'],  // active: 1=ใช้งาน 0=ปิด p=รออนุมัติ
   docs:  ['id', 'user', 'type', 'title', 'status', 'updated', 'created'].concat(chunkCols()),
   sess:  ['token', 'user', 'expires']
 };
@@ -48,6 +48,7 @@ function route(q) {
   switch (q.op) {
     case 'login': return login(q);
     case 'logout': return logout(q);
+    case 'register': return register(q);
   }
   var me = auth(q.t);
   if (!me) return { ok: false, err: 'auth' };
@@ -64,6 +65,8 @@ function route(q) {
     case 'ufind': return ufind(q);
     case 'uadd': return uadd(q);
     case 'uset': return uset(me, q);
+    case 'upending': return upending();
+    case 'uapprove': return uapprove(q);
   }
   return { ok: false, err: 'คำสั่งไม่ถูกต้อง' };
 }
@@ -74,7 +77,8 @@ function login(q) {
   var fails = +(c.get(k) || 0);
   if (fails >= MAX_FAIL) return { ok: false, err: 'ใส่รหัสผิดหลายครั้ง กรุณารอ ' + LOCK_MIN + ' นาที' };
   var r = findUser(u);
-  if (!r || String(r.v.active) === '0' || hash(r.v.salt, q.p || '') !== r.v.hash) {
+  if (r && String(r.v.active) === 'p' && hash(r.v.salt, q.p || '') === r.v.hash) return { ok: false, err: 'บัญชีนี้รอผู้ดูแลระบบอนุมัติ' };
+  if (!r || String(r.v.active) !== '1' || hash(r.v.salt, q.p || '') !== r.v.hash) {
     c.put(k, String(fails + 1), LOCK_MIN * 60);
     return { ok: false, err: 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง' };
   }
@@ -101,7 +105,7 @@ function auth(t) {
     c.put('s_' + t, user, 600);
   }
   var r = findUser(user);
-  if (!r || String(r.v.active) === '0') { c.remove('s_' + t); return null; }
+  if (!r || String(r.v.active) !== '1') { c.remove('s_' + t); return null; }
   return { user: user, name: r.v.name, role: r.v.role };
 }
 function cleanSess() {
@@ -120,7 +124,7 @@ function ufind(q) {
   if (s.length < 1) return { ok: true, users: [] };
   for (var i = 1; i < v.length && out.length < 20; i++) {
     if (String(v[i][0]).toLowerCase().indexOf(s) >= 0 || String(v[i][1]).toLowerCase().indexOf(s) >= 0)
-      out.push({ user: v[i][0], name: v[i][1], role: v[i][4], active: String(v[i][5]) !== '0', lastLogin: +v[i][7] || 0 });
+      out.push({ user: v[i][0], name: v[i][1], role: v[i][4], active: String(v[i][5]) === '1', pending: String(v[i][5]) === 'p', note: v[i][8] || '', lastLogin: +v[i][7] || 0 });
   }
   return { ok: true, users: out };
 }
@@ -143,9 +147,35 @@ function uset(me, q) {
   CacheService.getScriptCache().remove('fail_' + r.v.user);
   return { ok: true };
 }
-function addUser_(u, name, pw, role) {
+function addUser_(u, name, pw, role, active, note) {
   var salt = Utilities.getUuid();
-  sh('users').appendRow([u, name, salt, hash(salt, pw), role, '1', String(Date.now()), '']);
+  sh('users').appendRow([u, name, salt, hash(salt, pw), role, active || '1', String(Date.now()), '', note || '']);
+}
+/* ---------- สมัครใช้งาน (รอผู้ดูแลอนุมัติ) ---------- */
+function register(q) {
+  var u = norm(q.u), c = CacheService.getScriptCache(), n = +(c.get('reg_count') || 0);
+  if (n >= 30) return { ok: false, err: 'มีผู้สมัครจำนวนมาก กรุณาลองใหม่ภายหลัง' };
+  if (!/^[a-z0-9._-]{3,30}$/.test(u)) return { ok: false, err: 'ชื่อผู้ใช้ใช้ a-z 0-9 . _ - ยาว 3-30 ตัว' };
+  if (String(q.name || '').trim().length < 2) return { ok: false, err: 'กรอกชื่อ-สกุล' };
+  if (String(q.pw || '').length < 6) return { ok: false, err: 'รหัสผ่านต้องมีอย่างน้อย 6 ตัว' };
+  if (findUser(u)) return { ok: false, err: 'มีชื่อผู้ใช้นี้แล้ว กรุณาเลือกชื่ออื่น' };
+  var v = sh('users').getDataRange().getValues(), pend = 0;
+  for (var i = 1; i < v.length; i++) if (String(v[i][5]) === 'p') pend++;
+  if (pend >= 50) return { ok: false, err: 'มีคำขอรออนุมัติจำนวนมาก กรุณาติดต่อผู้ดูแลระบบ' };
+  addUser_(u, String(q.name).trim().slice(0, 100), q.pw, 'user', 'p', String(q.note || '').trim().slice(0, 200));
+  c.put('reg_count', String(n + 1), 3600);
+  return { ok: true };
+}
+function upending() {
+  var v = sh('users').getDataRange().getValues(), out = [];
+  for (var i = 1; i < v.length; i++) if (String(v[i][5]) === 'p') out.push({ user: v[i][0], name: v[i][1], note: v[i][8] || '', created: +v[i][6] || 0 });
+  return { ok: true, users: out };
+}
+function uapprove(q) {
+  var r = findUser(norm(q.u));
+  if (!r || String(r.v.active) !== 'p') return { ok: false, err: 'ไม่พบคำขอนี้' };
+  if (q.ok) setCell('users', r.row, 'active', '1'); else sh('users').deleteRow(r.row);
+  return { ok: true };
 }
 function setPw(row, pw) { var salt = Utilities.getUuid(); setCell('users', row, 'salt', salt); setCell('users', row, 'hash', hash(salt, pw)); }
 function findUser(u) {
@@ -200,6 +230,7 @@ function delDoc(me, q) {
 function sh(name) {
   var ss = SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty('SHEET_ID')), s = ss.getSheetByName(name);
   if (!s) { s = ss.insertSheet(name); s.getRange(1, 1, 1, HDR[name].length).setValues([HDR[name]]); s.setFrozenRows(1); s.getRange('A:Z').setNumberFormat('@'); }
+  else if (s.getRange(1, HDR[name].length).getValue() === '') s.getRange(1, 1, 1, HDR[name].length).setValues([HDR[name]]);  // เพิ่มหัวคอลัมน์ใหม่ให้ชีตเดิม
   return s;
 }
 function setCell(name, row, col, val) { sh(name).getRange(row, HDR[name].indexOf(col) + 1).setValue(val); }

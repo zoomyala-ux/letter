@@ -237,6 +237,16 @@ with sync_playwright() as p:
     check("R-105", all(r105), "บัญชีผู้ใช้/cloud: ไม่บังคับ, ค้นหาผู้ใช้ไม่ดึงทั้งหมด, บันทึก/แก้/เปิด, แยกของใครของมัน, ไม่เก็บรหัสผ่านจริง "+str(r105))
     check("R-106", pg.evaluate("""()=>{const bs=document.querySelectorAll('#tabs button'),fs=k=>{bs[k].click();return parseFloat(getComputedStyle(document.querySelector('#form .f input[type=text]')).fontSize)};
       const a=fs(1),b=fs(4);bs[0].click();return a>=16&&b<16}"""), "ตัวหนังสือหน้ากรอกใหญ่ขึ้น ยกเว้นบันทึกย่อ")
+    r107 = pg.evaluate("""async()=>{window.__CLOUD_TEST="https://mock.test/exec";acctBtn();const w=ms=>new Promise(r=>setTimeout(r,ms)),$=id=>document.getElementById(id),o=[];
+     const pw=(window.__gasLog.join(' ').match(/รหัสผ่านชั่วคราว: (\\S+)/)||[])[1];
+     $('bAcct').click();$('acRegT').click();$('rgU').value='newbie';$('rgN').value='ผู้สมัคร ใหม่';$('rgO').value='นักวิชาการ';$('rgP').value='pass123';$('rgP2').value='pass123';$('rgGo').click();await w(60);
+     o.push(/ส่งคำขอ/.test($('acMsg').textContent));
+     $('acU').value='newbie';$('acP').value='pass123';$('acLogin').click();await w(60);o.push(/รอผู้ดูแล/.test($('acMsg').textContent));
+     $('acU').value='admin';$('acP').value=pw;$('acLogin').click();await w(80);o.push($('auPend').querySelectorAll('.it').length===1);
+     $('auPend').querySelector('button.pri').click();await w(80);o.push($('auPend').querySelectorAll('.it').length===0);
+     $('acOut').click();await w(60);$('acU').value='newbie';$('acP').value='pass123';$('acLogin').click();await w(60);o.push(/ผู้สมัคร/.test($('bAcct').textContent));
+     $('acOut').click();await w(60);$('acClose').click();delete window.__CLOUD_TEST;acctBtn();return o}""")
+    check("R-107", all(r107), "สมัครใช้งาน → รอผู้ดูแลอนุมัติ → อนุญาตแล้วเข้าสู่ระบบได้ "+str(r107))
     check("ERR", not errs, "; ".join(errs[:3]))
     b.close()
 

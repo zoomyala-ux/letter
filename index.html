@@ -312,7 +312,7 @@ let TYPE = store.get("thdoc_type") || "ext";
 let D = {};
 function defaults(){return {v:DATA_VERSION,fit1:true,font:"TH SarabunIT๙",thai:true,ownerPos:"อัตโนมัติ",sal:"เรียน",kind:"คำสั่ง",date:new Date().toISOString().slice(0,10)}}
 // รุ่นของระบบ (แสดงบนหน้าจอ) และรุ่นโครงข้อมูลที่เก็บในเครื่อง — เพิ่มเลขทุกครั้งที่กฎเปลี่ยนจนค่าเก่าอาจขัดกับกฎใหม่
-const APP_VERSION="2026.12.04d", DATA_VERSION=4;
+const APP_VERSION="2026.12.04e", DATA_VERSION=4;
 function migrate(x){   // ปรับค่าที่เก็บไว้ในเครื่องให้เข้ากับกฎปัจจุบัน (ดู REQUIREMENTS.md)
  if(!x||typeof x!=="object")return {};
  const v=x.v||1;
@@ -1663,15 +1663,25 @@ async function cApi(op,q={}){if(!cloudOn())throw new Error("ยังไม่�
 function acctBtn(){const b=document.getElementById("bAcct");if(!b)return;const s=CL.s;b.textContent=s?"☁ "+s.name:"☁ เข้าสู่ระบบ";b.classList.toggle("on",!!s);b.style.display=cloudOn()?"":"none";}
 const acMsg=(t,ok)=>{const m=document.getElementById("acMsg");if(m){m.textContent=t||"";m.className="msg "+(ok?"ok":"err");}};
 function acctShow(){const B=document.getElementById("acBody"),s=CL.s;B.innerHTML="";
- if(!s){B.innerHTML=`<div class="cb-note">ไม่บังคับเข้าสู่ระบบ — ใช้งานได้ตามปกติ แต่ถ้าเข้าสู่ระบบจะเก็บฉบับร่างและเอกสารที่เสร็จแล้วบน cloud เปิดแก้ไขต่อจากเครื่องไหนก็ได้ เห็นเฉพาะงานของตัวเอง · ขอบัญชีได้จากผู้ดูแลระบบ</div>
-  <div class="row"><input id="acU" placeholder="ชื่อผู้ใช้" autocomplete="username" style="flex:1"><input id="acP" type="password" placeholder="รหัสผ่าน" autocomplete="current-password" style="flex:1"><button id="acLogin" class="pri">เข้าสู่ระบบ</button></div><div id="acMsg" class="msg"></div>`;
+ if(!s){B.innerHTML=`<div class="cb-note">ไม่บังคับเข้าสู่ระบบ — ใช้งานได้ตามปกติ แต่ถ้าเข้าสู่ระบบจะเก็บฉบับร่างและเอกสารที่เสร็จแล้วบน cloud เปิดแก้ไขต่อจากเครื่องไหนก็ได้ เห็นเฉพาะงานของตัวเอง</div>
+  <div class="row"><input id="acU" placeholder="ชื่อผู้ใช้" autocomplete="username" style="flex:1"><input id="acP" type="password" placeholder="รหัสผ่าน" autocomplete="current-password" style="flex:1"><button id="acLogin" class="pri">เข้าสู่ระบบ</button></div><div id="acMsg" class="msg"></div>
+  <div class="cb-note">ยังไม่มีบัญชี? <a href="#" id="acRegT">สมัครใช้งาน cloud</a> — ผู้ดูแลระบบจะอนุมัติก่อนใช้งาน</div>
+  <div id="acReg" style="display:none;margin-top:8px;border-top:1px dashed #d6dde6;padding-top:8px"><h4 style="margin-top:0">สมัครใช้งาน cloud</h4>
+   <div class="row"><input id="rgU" placeholder="ชื่อผู้ใช้ (a-z 0-9 อย่างน้อย 3 ตัว)" autocomplete="off" style="flex:1"><input id="rgN" placeholder="ชื่อ-สกุล" style="flex:1"></div>
+   <div class="row"><input id="rgO" placeholder="ตำแหน่ง / หน่วยงาน (ให้ผู้ดูแลพิจารณา)" style="flex:1"></div>
+   <div class="row"><input id="rgP" type="password" placeholder="รหัสผ่าน (อย่างน้อย 6 ตัว)" autocomplete="new-password" style="flex:1"><input id="rgP2" type="password" placeholder="ยืนยันรหัสผ่าน" autocomplete="new-password" style="flex:1"><button id="rgGo" class="pri">ส่งคำขอสมัคร</button></div></div>`;
+  document.getElementById("acRegT").onclick=e=>{e.preventDefault();const x=document.getElementById("acReg");x.style.display=x.style.display==="none"?"":"none";};
+  document.getElementById("rgGo").onclick=async()=>{const g=k=>document.getElementById(k).value,u=g("rgU").trim().toLowerCase();   // R-107 สมัคร → รอผู้ดูแลอนุมัติ
+   if(g("rgP")!==g("rgP2")){acMsg("รหัสผ่านทั้งสองช่องไม่ตรงกัน");return;}acMsg("กำลังส่งคำขอ…",true);
+   try{await cApi("register",{u,name:g("rgN").trim(),note:g("rgO").trim(),pw:g("rgP")});["rgU","rgN","rgO","rgP","rgP2"].forEach(k=>document.getElementById(k).value="");document.getElementById("acReg").style.display="none";
+    acMsg(`ส่งคำขอสมัคร "${u}" แล้ว — เข้าสู่ระบบได้เมื่อผู้ดูแลระบบอนุมัติ`,true);}catch(e){acMsg(e.message);}};
   const go=async()=>{const u=document.getElementById("acU").value.trim(),p=document.getElementById("acP").value;if(!u||!p){acMsg("กรอกชื่อผู้ใช้และรหัสผ่าน");return;}acMsg("กำลังเข้าสู่ระบบ…",true);
    try{const j=await cApi("login",{u,p});CL.s={t:j.t,user:j.user,name:j.name,role:j.role};acctBtn();acctShow();msgFlash("เข้าสู่ระบบแล้ว");}catch(e){acMsg(e.message);}};
   document.getElementById("acLogin").onclick=go;document.getElementById("acP").onkeydown=e=>{if(e.key==="Enter")go();};setTimeout(()=>{const x=document.getElementById("acU");if(x)x.focus();},50);return;}
  B.innerHTML=`<div>เข้าสู่ระบบในชื่อ <b>${esc(s.name)}</b> <span class="cb-note">(${esc(s.user)}${s.role==="admin"?" · ผู้ดูแลระบบ":""})</span></div>
   <div class="row"><button id="acDocs" class="pri">งานของฉันบน cloud</button><button id="acPwT">เปลี่ยนรหัสผ่าน</button><button id="acOut">ออกจากระบบ</button></div>
   <div id="acPw" style="display:none"><div class="row"><input id="acOld" type="password" placeholder="รหัสผ่านเดิม" autocomplete="current-password"><input id="acNew" type="password" placeholder="รหัสผ่านใหม่ (อย่างน้อย 6 ตัว)" autocomplete="new-password"><button id="acPwGo" class="pri">บันทึก</button></div></div>
-  <div id="acMsg" class="msg"></div>${s.role==="admin"?`<h4>จัดการผู้ใช้</h4><div class="cb-note">ค้นหาด้วยชื่อหรือชื่อผู้ใช้ (ระบบไม่แสดงรายชื่อทั้งหมด)</div>
+  <div id="acMsg" class="msg"></div>${s.role==="admin"?`<h4>คำขอสมัครรออนุมัติ</h4><div id="auPend"><div class="cb-note">กำลังโหลด…</div></div><h4>จัดการผู้ใช้</h4><div class="cb-note">ค้นหาด้วยชื่อหรือชื่อผู้ใช้ (ระบบไม่แสดงรายชื่อทั้งหมด)</div>
   <div class="row"><input id="auQ" placeholder="ค้นหาผู้ใช้" style="flex:1"><button id="auFind">ค้นหา</button></div><div id="auList"></div>
   <h4>เพิ่มผู้ใช้</h4><div class="row"><input id="auU" placeholder="ชื่อผู้ใช้ (a-z 0-9)" style="width:150px"><input id="auN" placeholder="ชื่อ-สกุล" style="flex:1"><input id="auP" type="text" placeholder="รหัสผ่านเริ่มต้น" style="width:140px" autocomplete="off"><select id="auR"><option value="user">ผู้ใช้</option><option value="admin">ผู้ดูแล</option></select><button id="auAdd" class="pri">เพิ่ม</button></div>`:""}`;
  document.getElementById("acDocs").onclick=()=>{document.getElementById("acct").style.display="none";document.getElementById("bDrafts").click();};
@@ -1681,13 +1691,21 @@ function acctShow(){const B=document.getElementById("acBody"),s=CL.s;B.innerHTML
  if(s.role!=="admin")return;
  const find=async()=>{const L=document.getElementById("auList");L.innerHTML='<div class="cb-note">กำลังค้นหา…</div>';
   try{const j=await cApi("ufind",{q:document.getElementById("auQ").value});L.innerHTML=j.users.length?"":'<div class="cb-note">ไม่พบ</div>';
-   for(const u of j.users){const r=el("div",{class:"it"});r.innerHTML=`<div class="nm"><b>${esc(u.name)}</b> <span class="cb-note">${esc(u.user)} · ${u.role==="admin"?"ผู้ดูแล":"ผู้ใช้"}${u.active?"":" · <span style='color:#b42318'>ปิดใช้งาน</span>"}${u.lastLogin?" · เข้าล่าสุด "+drFmt(u.lastLogin):""}</span></div>`;
+   for(const u of j.users){const r=el("div",{class:"it"});r.innerHTML=`<div class="nm"><b>${esc(u.name)}</b> <span class="cb-note">${esc(u.user)} · ${u.role==="admin"?"ผู้ดูแล":"ผู้ใช้"}${u.pending?" · <span style='color:#b45309'>รออนุมัติ</span>":u.active?"":" · <span style='color:#b42318'>ปิดใช้งาน</span>"}${u.lastLogin?" · เข้าล่าสุด "+drFmt(u.lastLogin):""}</span></div>`;
     const pw=el("input",{type:"text",placeholder:"รหัสใหม่",style:"width:100px",autocomplete:"off"}),bp=el("button",{},"ตั้งรหัสใหม่"),ba=el("button",{},u.active?"ปิดใช้":"เปิดใช้"),br=el("button",{},u.role==="admin"?"เป็นผู้ใช้":"เป็นผู้ดูแล");
     const set=async(q,ok)=>{try{await cApi("uset",Object.assign({u:u.user},q));acMsg(ok,true);find();}catch(e){acMsg(e.message);}};
     bp.onclick=()=>{if(!pw.value){pw.focus();return;}set({pw:pw.value},`ตั้งรหัสผ่านใหม่ให้ ${u.user} แล้ว`);};
     ba.onclick=()=>set({active:!u.active},u.active?`ปิดใช้งาน ${u.user} แล้ว`:`เปิดใช้งาน ${u.user} แล้ว`);
     br.onclick=()=>set({role:u.role==="admin"?"user":"admin"},`เปลี่ยนสิทธิ์ ${u.user} แล้ว`);
     r.append(pw,bp,ba,br);L.appendChild(r);}}catch(e){L.innerHTML="";acMsg(e.message);}};
+ const pend=async()=>{const L=document.getElementById("auPend");if(!L)return;
+  try{const j=await cApi("upending");L.innerHTML=j.users.length?"":'<div class="cb-note">ไม่มีคำขอ</div>';
+   for(const u of j.users){const r=el("div",{class:"it"});r.innerHTML=`<div class="nm"><b>${esc(u.name)}</b> <span class="cb-note">${esc(u.user)}${u.note?" · "+esc(u.note):""}${u.created?" · สมัครเมื่อ "+drFmt(u.created):""}</span></div>`;
+    const ok=el("button",{class:"pri"},"อนุญาต"),no=el("button",{class:"del"},"ไม่อนุญาต");
+    const act=async(v)=>{try{await cApi("uapprove",{u:u.user,ok:v});acMsg(v?`อนุญาต ${u.user} แล้ว`:`ลบคำขอ ${u.user} แล้ว`,true);pend();}catch(e){acMsg(e.message);}};
+    ok.onclick=()=>act(true);no.onclick=()=>{if(!no.dataset.ok){no.dataset.ok=1;no.textContent="ยืนยันไม่อนุญาต";return;}act(false);};r.append(ok,no);L.appendChild(r);}}
+  catch(e){L.innerHTML="";acMsg(e.message);}};
+ pend();
  document.getElementById("auFind").onclick=find;document.getElementById("auQ").onkeydown=e=>{if(e.key==="Enter")find();};
  document.getElementById("auAdd").onclick=async()=>{const u=document.getElementById("auU").value.trim();
   try{await cApi("uadd",{u,name:document.getElementById("auN").value.trim(),pw:document.getElementById("auP").value,role:document.getElementById("auR").value});acMsg(`เพิ่มผู้ใช้ ${u} แล้ว`,true);["auU","auN","auP"].forEach(k=>document.getElementById(k).value="");}catch(e){acMsg(e.message);}};}
