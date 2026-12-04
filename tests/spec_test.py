@@ -235,6 +235,8 @@ with sync_playwright() as p:
      o.push(!('cloud_sess' in allStore())&&!JSON.stringify(window.__gasSheets.users.d).includes('abc123'));
      $('bAcct').click();$('acOut').click();await w(60);$('acClose').click();D=JSON.parse(keep);save();renderForm();update();delete window.__CLOUD_TEST;acctBtn();return o}""",open(os.path.join(os.path.dirname(__file__),'..','cloud','Code.gs'),encoding='utf-8').read())
     check("R-105", all(r105), "บัญชีผู้ใช้/cloud: ไม่บังคับ, ค้นหาผู้ใช้ไม่ดึงทั้งหมด, บันทึก/แก้/เปิด, แยกของใครของมัน, ไม่เก็บรหัสผ่านจริง "+str(r105))
+    check("R-106", pg.evaluate("""()=>{const bs=document.querySelectorAll('#tabs button'),fs=k=>{bs[k].click();return parseFloat(getComputedStyle(document.querySelector('#form .f input[type=text]')).fontSize)};
+      const a=fs(1),b=fs(4);bs[0].click();return a>=16&&b<16}"""), "ตัวหนังสือหน้ากรอกใหญ่ขึ้น ยกเว้นบันทึกย่อ")
     check("ERR", not errs, "; ".join(errs[:3]))
     b.close()
 

@@ -18,6 +18,9 @@ body{margin:0;font-family:var(--ui);background:#e9edf2;color:#1d2530}
 .tabs button{border:1px solid #c5cfdb;background:#f5f7fa;border-radius:6px;padding:5px 9px;font:inherit;font-size:13px;cursor:pointer}
 .tabs button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
 #form{flex:1;overflow:auto;padding:10px 14px 30px}
+/* R-106 หน้ากรอกข้อมูลตัวหนังสือใหญ่ขึ้น (ทุกประเภท ยกเว้นบันทึกย่อ) */
+#form.fbig .f label{font-size:14px}#form.fbig .f input[type=text],#form.fbig .f input[type=date],#form.fbig .f select,#form.fbig .f textarea,#form.fbig .li{font-size:16px}
+#form.fbig .pbox{font-size:20px}#form.fbig .pbox:empty::before{font-size:15px}#form.fbig .chk,#form.fbig .f .cks label{font-size:15px}#form.fbig .sec{font-size:13.5px}#form.fbig .hint{font-size:13px}
 .f{margin:0 0 9px}
 .f label{display:block;font-size:12.5px;font-weight:600;color:#3a4656;margin-bottom:3px}
 .f small{font-weight:400;color:#6b7684}
@@ -309,7 +312,7 @@ let TYPE = store.get("thdoc_type") || "ext";
 let D = {};
 function defaults(){return {v:DATA_VERSION,fit1:true,font:"TH SarabunIT๙",thai:true,ownerPos:"อัตโนมัติ",sal:"เรียน",kind:"คำสั่ง",date:new Date().toISOString().slice(0,10)}}
 // รุ่นของระบบ (แสดงบนหน้าจอ) และรุ่นโครงข้อมูลที่เก็บในเครื่อง — เพิ่มเลขทุกครั้งที่กฎเปลี่ยนจนค่าเก่าอาจขัดกับกฎใหม่
-const APP_VERSION="2026.12.04a", DATA_VERSION=4;
+const APP_VERSION="2026.12.04b", DATA_VERSION=4;
 function migrate(x){   // ปรับค่าที่เก็บไว้ในเครื่องให้เข้ากับกฎปัจจุบัน (ดู REQUIREMENTS.md)
  if(!x||typeof x!=="object")return {};
  const v=x.v||1;
@@ -1741,6 +1744,7 @@ const _rf=renderForm; renderForm=function(){const _st=document.getElementById("f
  if(D.sigMode==="blank")for(const k of ["name","pos"]){const x=f.querySelector(`.f[data-k="${k}"]`);if(x)x.style.display="none";}
  {const ks=new Set((REQ[TYPE]||[]).flatMap(k=>k==="secs"?["secs"]:k==="sig"?["name","pos"]:[k]));if(TYPE==="order")ks.add("no");
   for(const k of ks){const l=f.querySelector(`.f[data-k="${k}"] > label`);if(l&&!l.querySelector(".reqm"))l.insertAdjacentHTML("afterbegin",'<span class="reqm" title="ต้องกรอก">*</span>');}}
+ f.classList.toggle("fbig",TYPE!=="brief");
  const sj=f.querySelector('.f[data-k="subject"]');if(sj)sj.classList.add("inl");
  if(TYPE==="repair"){for(const [k,c] of [["rdevx","rdev"],["rsymx","rsym"]]){const x=f.querySelector(`.f[data-k="${k}"]`),row=f.querySelector(`.f[data-k="${c}"] > div`);   // "อื่น ๆ ระบุ" ต่อท้ายช่องเลือกบรรทัดเดียวกัน
    if(x&&row){const i=x.querySelector("input")||x.querySelector(".hlw");x.querySelector("label").style.display="none";x.style.cssText="flex:1;min-width:140px;margin:0";const inp=x.querySelector("input");if(inp)inp.placeholder="อื่น ๆ ระบุ";row.style.alignItems="center";row.appendChild(x);}}   // R-104 ฟอร์มแจ้งซ่อมกระชับ
