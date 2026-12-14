@@ -270,6 +270,23 @@ with sync_playwright() as p:
      $('acOut').click();await w(60);$('acU').value='admin';$('acP').value='newpass1';$('acLogin').click();await w(80);o.push(/ผู้ดูแล/.test($('bAcct').textContent));
      await cApi('chpw',{old:'newpass1',pw:pw});$('acOut').click();await w(60);$('acClose').click();delete window.__CLOUD_TEST;acctBtn();return o}""")
     check("R-110", all(r110), "หน้าเปลี่ยนรหัสผ่านมีฉลาก รหัสเดิม/ใหม่/ยืนยัน และตรวจว่าตรงกัน "+str(r110))
+    r111 = pg.evaluate("""async()=>{window.__CLOUD_TEST="https://mock.test/exec";acctBtn();const w=ms=>new Promise(r=>setTimeout(r,ms)),$=id=>document.getElementById(id),o=[];
+     const pw=(window.__gasLog.join(' ').match(/รหัสผ่านชั่วคราว: (\\S+)/)||[])[1];const keep=JSON.stringify(D);
+     const mk=b=>{let t=0;for(let i=0;i<12;i++)t+=+b[i]*(13-i);return b+((11-t%11)%10)};const U3=mk('310100099999');
+     let a=await cApi('login',{u:'admin',p:pw});CL.s={t:a.t,user:a.user,name:a.name,role:a.role};
+     await cApi('uadd',{u:U3,prefix:'นาง',first:'สมศรี',last:'ทดลอง',pos:'นักวิชาการ',org:'สนจ.ยล.',tel:'073212345',pw:'abc123',role:'user'});
+     const b=await cApi('login',{u:U3,p:'abc123'});CL.s={t:b.t,user:b.user,name:b.name,role:b.role};
+     const sv=await cApi('save',{type:'ext',title:'งานของสมศรี',status:'draft',data:{subject:'ของสมศรี'}});
+     o.push((await cApi('list',{all:true})).docs.every(d=>d.owner===U3));
+     a=await cApi('login',{u:'admin',p:pw});CL.s={t:a.t,user:a.user,name:a.name,role:a.role};acctBtn();
+     o.push(!(await cApi('list')).docs.some(d=>d.id===sv.id));
+     $('bDrafts').click();await w(80);o.push(!!$('drafts').querySelector('.cbs'));
+     $('drafts').querySelector('.cbs button[data-s="all"]').click();await w(100);o.push(/ของ\s*นางสมศรี/.test($('cbList').textContent));
+     await cloudOpen(sv.id);await w(60);o.push(D.subject==='ของสมศรี'&&CDOC[TYPE].owner===U3);
+     D.subject='ผู้ดูแลแก้';$('bDrafts').click();await w(80);$('cbDraft').click();await w(100);
+     const g=await cApi('get',{id:sv.id});o.push(g.owner===U3&&g.data.subject==='ผู้ดูแลแก้');
+     $('drClose').click();CSCOPE='me';await cApi('logout');CL.s=null;cdocSet(TYPE,null);D=JSON.parse(keep);save();renderForm();update();delete window.__CLOUD_TEST;acctBtn();return o}""")
+    check("R-111", all(r111), "ผู้ดูแลเห็น/เปิด/แก้งานของทุกคน (เจ้าของเดิมไม่เปลี่ยน) ผู้ใช้ทั่วไปเห็นเฉพาะของตัวเอง "+str(r111))
     check("ERR", not errs, "; ".join(errs[:3]))
     b.close()
 

@@ -55,7 +55,7 @@ function route(q) {
   switch (q.op) {
     case 'me': return { ok: true, user: me.user, name: me.name, role: me.role };
     case 'chpw': return chpw(me, q);
-    case 'list': return listDocs(me);
+    case 'list': return listDocs(me, q);
     case 'get': return getDoc(me, q);
     case 'save': return saveDoc(me, q);
     case 'del': return delDoc(me, q);
@@ -208,22 +208,24 @@ function findUser(u) {
 }
 
 /* ---------- เอกสาร (เห็นเฉพาะของตัวเอง) ---------- */
-function listDocs(me) {
-  var v = sh('docs').getDataRange().getValues(), out = [];
-  for (var i = 1; i < v.length; i++) if (v[i][1] === me.user)
-    out.push({ id: v[i][0], type: v[i][2], title: v[i][3], status: v[i][4], updated: +v[i][5] });
+function listDocs(me, q) {
+  var all = !!(q && q.all) && me.role === 'admin';   // R-111 ผู้ดูแลดูงานของทุกคนได้ ผู้ใช้ทั่วไปเห็นเฉพาะของตัวเอง
+  var v = sh('docs').getDataRange().getValues(), out = [], names = {};
+  if (all) { var u = sh('users').getDataRange().getValues(); for (var k = 1; k < u.length; k++) names[u[k][0]] = u[k][1]; }
+  for (var i = 1; i < v.length; i++) if (all || v[i][1] === me.user)
+    out.push({ id: v[i][0], type: v[i][2], title: v[i][3], status: v[i][4], updated: +v[i][5], owner: v[i][1], ownerName: names[v[i][1]] || v[i][1] });
   out.sort(function (a, b) { return b.updated - a.updated; });
   return { ok: true, docs: out };
 }
 function findDoc(me, id) {
   var v = sh('docs').getDataRange().getValues();
-  for (var i = 1; i < v.length; i++) if (v[i][0] === id && v[i][1] === me.user) return { row: i + 1, v: v[i] };
+  for (var i = 1; i < v.length; i++) if (v[i][0] === id && (v[i][1] === me.user || me.role === 'admin')) return { row: i + 1, v: v[i] };  // ผู้ดูแลเปิด/แก้/ลบงานของทุกคนได้ (เจ้าของเดิมไม่เปลี่ยน)
   return null;
 }
 function getDoc(me, q) {
   var d = findDoc(me, q.id); if (!d) return { ok: false, err: 'ไม่พบเอกสาร' };
   var s = d.v.slice(7, 7 + NCHUNK).join('');
-  return { ok: true, id: d.v[0], type: d.v[2], title: d.v[3], status: d.v[4], updated: +d.v[5], data: JSON.parse(s || '{}') };
+  return { ok: true, id: d.v[0], owner: d.v[1], type: d.v[2], title: d.v[3], status: d.v[4], updated: +d.v[5], data: JSON.parse(s || '{}') };
 }
 function saveDoc(me, q) {
   var json = JSON.stringify(q.data || {});
