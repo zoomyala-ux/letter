@@ -276,3 +276,12 @@ function unlockAll() {
   CacheService.getScriptCache().removeAll(k);
   Logger.log('ปลดล็อกแล้ว ' + (v.length - 1) + ' บัญชี');
 }
+
+/** รีเซ็ตรหัส admin เป็นรหัสชั่วคราว (เรียกใช้จากหน้าแก้ไข Apps Script เมื่อลืมรหัส) — แล้วเปลี่ยนรหัสเองในหน้าเว็บทันที */
+function resetAdmin() {
+  var r = findUser('admin'); if (!r) { Logger.log('ไม่พบบัญชี admin'); return; }
+  var pw = Utilities.getUuid().slice(0, 10);
+  setPw(r.row, pw); setCell('users', r.row, 'active', '1');
+  CacheService.getScriptCache().remove('fail_admin');
+  Logger.log('รหัสชั่วคราวของ admin: ' + pw + '  (เข้าสู่ระบบแล้วเปลี่ยนรหัสทันที)');
+}
