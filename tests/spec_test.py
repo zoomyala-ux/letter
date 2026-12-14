@@ -223,9 +223,9 @@ with sync_playwright() as p:
      const w=ms=>new Promise(r=>setTimeout(r,ms)),$=id=>document.getElementById(id),o=[];document.querySelectorAll('#tabs button')[0].click();acctBtn();
      $('drafts').style.display='flex';await cloudRender();o.push(!!$('cbLogin'));$('drafts').style.display='none';
      $('bAcct').click();$('acU').value='admin';$('acP').value=pw;$('acLogin').click();await w(60);
-     const mk=b=>{let t=0;for(let i=0;i<12;i++)t+=+b[i]*(13-i);return b+((11-t%11)%10)};const fill=(x,id,pw)=>{$(x+'U').value=id;$(x+'Pf').value='นาย';$(x+'F').value='ทดสอบ';$(x+'L').value='ระบบ';$(x+'Po').value='นักวิชาการ';$(x+'O').value='สำนักงานจังหวัดยะลา';$(x+'T').value='073212345';$(x+'P').value=pw;if($(x+'P2'))$(x+'P2').value=pw;};const ID1=mk('110170020345');fill('au',ID1,'abc123');$('auAdd').click();await w(60);
+     const mk=b=>{let t=0;for(let i=0;i<12;i++)t+=+b[i]*(13-i);return b+((11-t%11)%10)};const fill=(x,id,pw)=>{$(x+'U').value=id;$(x+'Pf').value='นาย';$(x+'F').value='ทดสอบ';$(x+'L').value='ระบบ';$(x+'Po').value='นักวิชาการ';$(x+'O').value='สำนักงานจังหวัดยะลา';$(x+'T').value='073212345';$(x+'P').value=pw;if($(x+'P2'))$(x+'P2').value=pw;};const ID1='somchai@yala.go.th';fill('au','x1@mail',' abc123');$('auAdd').click();await w(40);o.push(/อีเมลไม่ถูกต้อง/.test($('acMsg').textContent));fill('au','SomChai@Yala.go.th','abc123');$('auAdd').click();await w(60);
      $('auQ').value='';$('auFind').click();await w(60);o.push($('auList').querySelectorAll('.it').length===0);
-     $('auQ').value=ID1.slice(0,5)+'-'+ID1.slice(5);$('auFind').click();await w(60);o.push($('auList').querySelectorAll('.it').length===1);
+     $('auQ').value='somchai';$('auFind').click();await w(60);o.push($('auList').querySelectorAll('.it').length===1);
      $('acOut').click();await w(60);$('acU').value=ID1;$('acP').value='abc123';$('acLogin').click();await w(60);$('acClose').click();
      const keep=JSON.stringify(D);D.subject='ทดสอบ cloud';$('bDrafts').click();await w(80);$('cbDraft').click();await w(80);
      D.subject='ฉบับแก้';$('cbFinal').click();await w(80);o.push($('cbList').querySelectorAll('.it').length===1&&/เสร็จแล้ว/.test($('cbList').textContent));
@@ -239,14 +239,14 @@ with sync_playwright() as p:
       const a=fs(1),b=fs(4);bs[0].click();return a>=16&&b<16}"""), "ตัวหนังสือหน้ากรอกใหญ่ขึ้น ยกเว้นบันทึกย่อ")
     r107 = pg.evaluate("""async()=>{window.__CLOUD_TEST="https://mock.test/exec";acctBtn();const w=ms=>new Promise(r=>setTimeout(r,ms)),$=id=>document.getElementById(id),o=[];
      const pw=(window.__gasLog.join(' ').match(/รหัสผ่านชั่วคราว: (\\S+)/)||[])[1];
-     const mk=b=>{let t=0;for(let i=0;i<12;i++)t+=+b[i]*(13-i);return b+((11-t%11)%10)};const fill=(x,id,pw)=>{$(x+'U').value=id;$(x+'Pf').value='นาย';$(x+'F').value='ทดสอบ';$(x+'L').value='ระบบ';$(x+'Po').value='นักวิชาการ';$(x+'O').value='สำนักงานจังหวัดยะลา';$(x+'T').value='073212345';$(x+'P').value=pw;if($(x+'P2'))$(x+'P2').value=pw;};const ID1=mk('110170020345');const ID2=mk('395010012345');$('bAcct').click();$('acRegT').click();fill('rg','1234567890123','pass123');$('rgGo').click();await w(60);o.push(/ไม่ถูกต้อง/.test($('acMsg').textContent));fill('rg',ID2,'pass123');$('rgGo').click();await w(60);
+     const mk=b=>{let t=0;for(let i=0;i<12;i++)t+=+b[i]*(13-i);return b+((11-t%11)%10)};const fill=(x,id,pw)=>{$(x+'U').value=id;$(x+'Pf').value='นาย';$(x+'F').value='ทดสอบ';$(x+'L').value='ระบบ';$(x+'Po').value='นักวิชาการ';$(x+'O').value='สำนักงานจังหวัดยะลา';$(x+'T').value='073212345';$(x+'P').value=pw;if($(x+'P2'))$(x+'P2').value=pw;};const ID2='reg.user@gmail.com';$('bAcct').click();$('acRegT').click();fill('rg','1234567890123','pass123');$('rgGo').click();await w(60);o.push(/ไม่ถูกต้อง/.test($('acMsg').textContent));fill('rg',ID2,'pass123');$('rgGo').click();await w(60);
      o.push(/ส่งคำขอ/.test($('acMsg').textContent));
      $('acU').value=ID2;$('acP').value='pass123';$('acLogin').click();await w(60);o.push(/รอผู้ดูแล/.test($('acMsg').textContent));
      $('acU').value='admin';$('acP').value=pw;$('acLogin').click();await w(80);o.push($('auPend').querySelectorAll('.it').length===1);
      $('auPend').querySelector('button.pri').click();await w(80);o.push($('auPend').querySelectorAll('.it').length===0);
      $('acOut').click();await w(60);$('acU').value=ID2;$('acP').value='pass123';$('acLogin').click();await w(60);o.push(/ทดสอบ/.test($('bAcct').textContent));
      $('acOut').click();await w(60);$('acClose').click();delete window.__CLOUD_TEST;acctBtn();return o}""")
-    check("R-107", all(r107), "สมัครใช้งาน → รอผู้ดูแลอนุมัติ → อนุญาตแล้วเข้าสู่ระบบได้ "+str(r107))
+    check("R-112", all(r107), "ล็อกอินด้วยอีเมล · สมัครใช้งาน → รอผู้ดูแลอนุมัติ → อนุญาตแล้วเข้าสู่ระบบได้ "+str(r107))
     r109 = pg.evaluate("""async()=>{window.__CLOUD_TEST="https://mock.test/exec";acctBtn();const w=ms=>new Promise(r=>setTimeout(r,ms)),$=id=>document.getElementById(id),o=[];
      const pw=(window.__gasLog.join(' ').match(/รหัสผ่านชั่วคราว: (\\S+)/)||[])[1];const keep=JSON.stringify(D);
      $('bAcct').click();$('acU').value='admin';$('acP').value=pw;$('acLogin').click();await w(80);$('acClose').click();
@@ -272,7 +272,7 @@ with sync_playwright() as p:
     check("R-110", all(r110), "หน้าเปลี่ยนรหัสผ่านมีฉลาก รหัสเดิม/ใหม่/ยืนยัน และตรวจว่าตรงกัน "+str(r110))
     r111 = pg.evaluate("""async()=>{window.__CLOUD_TEST="https://mock.test/exec";acctBtn();const w=ms=>new Promise(r=>setTimeout(r,ms)),$=id=>document.getElementById(id),o=[];
      const pw=(window.__gasLog.join(' ').match(/รหัสผ่านชั่วคราว: (\\S+)/)||[])[1];const keep=JSON.stringify(D);
-     const mk=b=>{let t=0;for(let i=0;i<12;i++)t+=+b[i]*(13-i);return b+((11-t%11)%10)};const U3=mk('310100099999');
+     const mk=b=>{let t=0;for(let i=0;i<12;i++)t+=+b[i]*(13-i);return b+((11-t%11)%10)};const U3='somsri@yala.go.th';
      let a=await cApi('login',{u:'admin',p:pw});CL.s={t:a.t,user:a.user,name:a.name,role:a.role};
      await cApi('uadd',{u:U3,prefix:'นาง',first:'สมศรี',last:'ทดลอง',pos:'นักวิชาการ',org:'สนจ.ยล.',tel:'073212345',pw:'abc123',role:'user'});
      const b=await cApi('login',{u:U3,p:'abc123'});CL.s={t:b.t,user:b.user,name:b.name,role:b.role};

@@ -76,7 +76,7 @@ function login(q) {
   var u = norm(q.u), c = CacheService.getScriptCache(), k = 'fail_' + u;
   var fails = +(c.get(k) || 0);
   if (fails >= MAX_FAIL) return { ok: false, err: 'ใส่รหัสผิดหลายครั้ง กรุณารอ ' + LOCK_MIN + ' นาที' };
-  var r = findUser(u);
+  var r = findLogin(u);
   if (r && String(r.v.active) === 'p' && hash(r.v.salt, q.p || '') === r.v.hash) return { ok: false, err: 'บัญชีนี้รอผู้ดูแลระบบอนุมัติ' };
   if (!r || String(r.v.active) !== '1' || hash(r.v.salt, q.p || '') !== r.v.hash) {
     c.put(k, String(fails + 1), LOCK_MIN * 60);
@@ -84,10 +84,10 @@ function login(q) {
   }
   c.remove(k);
   var t = Utilities.getUuid() + Utilities.getUuid().replace(/-/g, '');
-  sh('sess').appendRow([t, u, String(Date.now() + SESSION_DAYS * 864e5)]);
+  sh('sess').appendRow([t, r.v.user, String(Date.now() + SESSION_DAYS * 864e5)]);
   setCell('users', r.row, 'lastLogin', String(Date.now()));
   cleanSess();
-  return { ok: true, t: t, user: u, name: r.v.name, role: r.v.role };
+  return { ok: true, t: t, user: r.v.user, name: r.v.name, role: r.v.role };
 }
 function logout(q) {
   var s = sh('sess'), v = s.getDataRange().getValues();
@@ -123,7 +123,7 @@ function ufind(q) {
   var s = norm(q.q), v = sh('users').getDataRange().getValues(), out = [];
   if (s.length < 1) return { ok: true, users: [] };
   for (var i = 1; i < v.length && out.length < 20; i++) {
-    if (String(v[i][0]).toLowerCase().indexOf(s) >= 0 || String(v[i][1]).toLowerCase().indexOf(s) >= 0)
+    if (String(v[i][0]).toLowerCase().indexOf(s) >= 0 || String(v[i][1]).toLowerCase().indexOf(s) >= 0 || String(v[i][15]).toLowerCase().indexOf(s) >= 0)
       out.push(info(v[i]));
   }
   return { ok: true, users: out };
@@ -131,7 +131,7 @@ function ufind(q) {
 function uadd(q) {
   var u = norm(q.u);
   var e = checkProfile(u, q); if (e) return { ok: false, err: e };
-  if (findUser(u)) return { ok: false, err: 'มีเลขบัตรประชาชนนี้ในระบบแล้ว' };
+  if (findLogin(u)) return { ok: false, err: 'มีอีเมลนี้ในระบบแล้ว' };
   addUser_(u, fullName(q), q.pw, q.role === 'admin' ? 'admin' : 'user', '1', profile(q));
   return { ok: true };
 }
@@ -150,24 +150,19 @@ function addUser_(u, name, pw, role, active, p) {
   var salt = Utilities.getUuid(); p = p || {};
   sh('users').appendRow([u, name, salt, hash(salt, pw), role, active || '1', String(Date.now()), '', '', p.prefix || '', p.first || '', p.last || '', p.pos || '', p.org || '', p.tel || '', p.email || '']);
 }
-/* ---------- ข้อมูลผู้ใช้ (R-108): ชื่อผู้ใช้ = เลขบัตรประชาชน 13 หลัก ---------- */
-function validId(d) {
-  if (!/^\d{13}$/.test(d)) return false;
-  var s = 0; for (var i = 0; i < 12; i++) s += +d[i] * (13 - i);
-  return (11 - s % 11) % 10 === +d[12];
-}
+/* ---------- ข้อมูลผู้ใช้ (R-112): ชื่อผู้ใช้ = อีเมล ---------- */
+function validEmail(e) { return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e) && e.length <= 100; }
 function clean(x, n) { return String(x || '').replace(/\s+/g, ' ').trim().slice(0, n || 100); }
-function profile(q) { return { prefix: clean(q.prefix, 30), first: clean(q.first, 60), last: clean(q.last, 60), pos: clean(q.pos), org: clean(q.org, 150), tel: String(q.tel || '').replace(/\D/g, '').slice(0, 10), email: clean(q.email, 100) }; }
+function profile(q) { return { prefix: clean(q.prefix, 30), first: clean(q.first, 60), last: clean(q.last, 60), pos: clean(q.pos), org: clean(q.org, 150), tel: String(q.tel || '').replace(/\D/g, '').slice(0, 10), email: norm(q.u) }; }  // อีเมล = ชื่อผู้ใช้
 function fullName(q) { var p = profile(q); return (p.prefix + p.first + ' ' + p.last).trim(); }
 function checkProfile(u, q) {
-  if (!validId(u)) return 'เลขบัตรประชาชนไม่ถูกต้อง (ต้องเป็นตัวเลข 13 หลัก)';
+  if (!validEmail(u)) return 'อีเมลไม่ถูกต้อง';
   var p = profile(q);
   if (!p.prefix) return 'เลือกคำนำหน้า';
   if (!p.first || !p.last) return 'กรอกชื่อและนามสกุล';
   if (!p.pos) return 'กรอกตำแหน่ง';
   if (!p.org) return 'กรอกหน่วยงาน/สังกัด';
   if (p.tel.length < 9) return 'กรอกเบอร์โทรศัพท์ให้ถูกต้อง';
-  if (p.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(p.email)) return 'อีเมลไม่ถูกต้อง';
   if (String(q.pw || '').length < 6) return 'รหัสผ่านต้องมีอย่างน้อย 6 ตัว';
   return '';
 }
@@ -180,7 +175,7 @@ function register(q) {
   var u = norm(q.u), c = CacheService.getScriptCache(), n = +(c.get('reg_count') || 0);
   if (n >= 30) return { ok: false, err: 'มีผู้สมัครจำนวนมาก กรุณาลองใหม่ภายหลัง' };
   var e = checkProfile(u, q); if (e) return { ok: false, err: e };
-  if (findUser(u)) return { ok: false, err: 'เลขบัตรประชาชนนี้สมัครไว้แล้ว' };
+  if (findLogin(u)) return { ok: false, err: 'อีเมลนี้สมัครไว้แล้ว' };
   var v = sh('users').getDataRange().getValues(), pend = 0;
   for (var i = 1; i < v.length; i++) if (String(v[i][5]) === 'p') pend++;
   if (pend >= 50) return { ok: false, err: 'มีคำขอรออนุมัติจำนวนมาก กรุณาติดต่อผู้ดูแลระบบ' };
@@ -200,6 +195,13 @@ function uapprove(q) {
   return { ok: true };
 }
 function setPw(row, pw) { var salt = Utilities.getUuid(); setCell('users', row, 'salt', salt); setCell('users', row, 'hash', hash(salt, pw)); }
+function findLogin(u) {   // เข้าสู่ระบบด้วยอีเมล (บัญชีเดิมที่ใช้ชื่อผู้ใช้อื่นยังเข้าได้)
+  u = norm(u); if (!u) return null;
+  var r = findUser(u); if (r) return r;
+  var v = sh('users').getDataRange().getValues();
+  for (var i = 1; i < v.length; i++) if (String(v[i][15]).toLowerCase() === u) return { row: i + 1, v: obj(HDR.users, v[i]) };
+  return null;
+}
 function findUser(u) {
   u = norm(u); if (!u) return null;
   var v = sh('users').getDataRange().getValues();
