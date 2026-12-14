@@ -35,11 +35,13 @@ function setup() {
 
 function doGet() { return out({ ok: true, app: 'thdoc-cloud' }); }
 
+var READ_OPS = ['me', 'list', 'get', 'ufind', 'upending', 'ustats', 'ulog'];
 function doPost(e) {
   var lock = LockService.getScriptLock();
   try {
     var q = JSON.parse(e.postData.contents || '{}');
-    lock.waitLock(20000);
+    // อ่านอย่างเดียวไม่ต้องรอคิว — ล็อกเฉพาะคำสั่งที่เขียนข้อมูล (กันข้อความ "หมดเวลาการล็อก")
+    if (READ_OPS.indexOf(q.op) < 0 && !lock.tryLock(30000)) return out({ ok: false, err: 'ระบบกำลังทำงานอื่นอยู่ กรุณาลองใหม่อีกครั้ง' });
     return out(route(q));
   } catch (err) {
     return out({ ok: false, err: String(err && err.message || err) });

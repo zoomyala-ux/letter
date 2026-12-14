@@ -12,7 +12,7 @@
  const props={};window.PropertiesService={getScriptProperties:()=>({getProperty:k=>props[k]??null,setProperty:(k,v)=>{props[k]=v;}})};
  window.__gasSheets=sheets;
  const cache={};window.CacheService={getScriptCache:()=>({get:k=>cache[k]??null,put:(k,v)=>{cache[k]=v;},remove:k=>{delete cache[k];},removeAll:a=>{a.forEach(k=>delete cache[k]);}})};
- window.LockService={getScriptLock:()=>({waitLock(){},releaseLock(){}})};
+ window.LockService={getScriptLock:()=>({waitLock(){},tryLock(){return true;},releaseLock(){}})};
  let n=0;const toBytes=s=>Array.from(new TextEncoder().encode(String(s)));
  const dig=a=>{let h1=0x811c9dc5,h2=0x1234567;for(const x of a){h1=Math.imul(h1^(x&255),16777619)>>>0;h2=Math.imul(h2^(x&255),2246822519)>>>0;}const o=[];for(let i=0;i<32;i++)o.push(((i%2?h1:h2)>>>((i*3)%24))&255);return o;};
  window.Utilities={getUuid:()=>"u"+(++n).toString(36)+Math.random().toString(36).slice(2,10)+"-x",DigestAlgorithm:{SHA_256:1},Charset:{UTF_8:1},

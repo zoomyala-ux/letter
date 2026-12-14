@@ -310,6 +310,12 @@ with sync_playwright() as p:
       await cApi('udel',{u:U,withDocs:true});o.push((await cApi('ufind',{q:'นิดา'})).users.length===0);
       $('acClose').click();await cApi('logout');CL.s=null;acctBtn();delete window.__CLOUD_TEST;return o}""")
     check("R-117", all(r116), "สมัคร(รหัสของตัวเอง)→อนุมัติ→เข้าได้ทันที · ลืมรหัส→ผู้ดูแลตั้งรหัสใหม่ ไม่บังคับเปลี่ยน · ล็อก/ปิดใช้/กันผู้ดูแลคนสุดท้าย/ลบพร้อมงาน "+str(r116))
+    r118 = pg.evaluate("""async()=>{window.__CLOUD_TEST="https://mock.test/exec";const $=id=>document.getElementById(id),w=ms=>new Promise(r=>setTimeout(r,ms)),o=[];CL.s=null;acctBtn();
+      $('bDrafts').click();await w(80);o.push(!!$('drSave')&&!$('cbDraft')&&$('drLocal').open);$('drClose').click();
+      const pw=(window.__gasLog.join(' ').match(/รหัสผ่านชั่วคราว: (\\S+)/)||[])[1];const j=await cApi('login',{u:'admin',p:pw});CL.s={t:j.t,user:j.user,name:j.name,role:j.role};acctBtn();
+      $('bDrafts').click();await w(120);o.push(!$('drSave')&&!!$('cbDraft')&&$('drBtns').querySelectorAll('button').length===3&&!$('cloudBox').querySelector('#cbDraft')&&!$('drLocal').open);
+      $('drafts').click();o.push($('drafts').style.display==='flex');$('drClose').click();await cApi('logout');CL.s=null;acctBtn();delete window.__CLOUD_TEST;return o}""")
+    check("R-118", all(r118), "งานที่บันทึกไว้: ปุ่มบันทึกชุดเดียว (ในเครื่อง/บน cloud ตามการเข้าสู่ระบบ) ไม่ซ้ำ · คลิกนอกกรอบไม่ปิด "+str(r118))
     check("ERR", not errs, "; ".join(errs[:3]))
     b.close()
 
