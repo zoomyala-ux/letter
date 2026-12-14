@@ -12,7 +12,7 @@ body{margin:0;font-family:var(--ui);background:#e9edf2;color:#1d2530}
 #side{width:780px;min-width:460px;max-width:58vw;background:#fff;border-right:1px solid #cfd6df;display:flex;flex-direction:column}
 #side header{padding:12px 14px;border-bottom:1px solid #e1e6ec}
 #side h1{font-size:17px;margin:0 0 8px;display:flex;align-items:center;justify-content:space-between;gap:8px}.hbtn{display:flex;gap:6px}#bAcct{font:inherit;font-size:12px;font-weight:400;padding:3px 9px;border:1px solid #c5cfdb;border-radius:14px;background:#fff;color:#1f5fbf;cursor:pointer;white-space:nowrap}#bAcct.on{background:#eef4fc;border-color:#9bb8e3}@media print{#bAcct{display:none}}
-#acct .row{display:flex;gap:6px;margin:6px 0;flex-wrap:wrap;align-items:center}#acct input,#acct select{font:inherit;font-size:14px;padding:5px 8px;border:1px solid #c5cfdb;border-radius:6px}#acct .msg{min-height:18px;font-size:13px;margin:4px 0}#acct .msg.err{color:#b42318}#acct .msg.ok{color:#18794e}#acct h4{margin:12px 0 4px;font-size:14px}.cb-note{font-size:12.5px;color:#6b7684}#cloudBox{border:1px solid #d6e2f3;background:#f6f9fe;border-radius:8px;padding:8px 10px;margin-bottom:12px}#cloudBox .st{font-size:11px;border-radius:4px;padding:1px 6px;margin-left:6px}#cloudBox .st.draft{background:#fff3b0}#cloudBox .st.final{background:#d6f5e3}#cloudBox .st.template{background:#e3e0fb}.cbf{display:flex;gap:4px;margin:8px 0 2px;flex-wrap:wrap}.cbf button{border-radius:14px!important;font-size:12.5px!important;padding:2px 10px!important}.cbf button.on{background:#1f5fbf!important;color:#fff;border-color:#1f5fbf!important}
+#acct .row{display:flex;gap:6px;margin:6px 0;flex-wrap:wrap;align-items:center}#acct input,#acct select{font:inherit;font-size:14px;padding:5px 8px;border:1px solid #c5cfdb;border-radius:6px}#acct .msg{min-height:18px;font-size:13px;margin:4px 0}#acct .msg.err{color:#b42318}#acct .msg.ok{color:#18794e}#acct .pwl{display:block;font-size:13px;color:#3a4656;font-weight:600;margin:6px 0 0}#acct .pwl input{display:block;width:100%;margin-top:3px;box-sizing:border-box}#acct h4{margin:12px 0 4px;font-size:14px}.cb-note{font-size:12.5px;color:#6b7684}#cloudBox{border:1px solid #d6e2f3;background:#f6f9fe;border-radius:8px;padding:8px 10px;margin-bottom:12px}#cloudBox .st{font-size:11px;border-radius:4px;padding:1px 6px;margin-left:6px}#cloudBox .st.draft{background:#fff3b0}#cloudBox .st.final{background:#d6f5e3}#cloudBox .st.template{background:#e3e0fb}.cbf{display:flex;gap:4px;margin:8px 0 2px;flex-wrap:wrap}.cbf button{border-radius:14px!important;font-size:12.5px!important;padding:2px 10px!important}.cbf button.on{background:#1f5fbf!important;color:#fff;border-color:#1f5fbf!important}
 #bFb{font:inherit;font-size:12px;font-weight:400;padding:3px 9px;border:1px solid #c5cfdb;border-radius:14px;background:#fff;color:#1f5fbf;cursor:pointer;white-space:nowrap}#bFb:hover{background:#eef4fc}@media print{#bFb{display:none}}
 .tabs{display:flex;flex-wrap:wrap;gap:4px}
 .tabs button{border:1px solid #c5cfdb;background:#f5f7fa;border-radius:6px;padding:5px 9px;font:inherit;font-size:13px;cursor:pointer}
@@ -312,7 +312,7 @@ let TYPE = store.get("thdoc_type") || "ext";
 let D = {};
 function defaults(){return {v:DATA_VERSION,fit1:true,font:"TH SarabunIT๙",thai:true,ownerPos:"อัตโนมัติ",sal:"เรียน",kind:"คำสั่ง",date:new Date().toISOString().slice(0,10)}}
 // รุ่นของระบบ (แสดงบนหน้าจอ) และรุ่นโครงข้อมูลที่เก็บในเครื่อง — เพิ่มเลขทุกครั้งที่กฎเปลี่ยนจนค่าเก่าอาจขัดกับกฎใหม่
-const APP_VERSION="2026.12.14a", DATA_VERSION=4;
+const APP_VERSION="2026.12.14b", DATA_VERSION=4;
 function migrate(x){   // ปรับค่าที่เก็บไว้ในเครื่องให้เข้ากับกฎปัจจุบัน (ดู REQUIREMENTS.md)
  if(!x||typeof x!=="object")return {};
  const v=x.v||1;
@@ -1697,13 +1697,21 @@ function acctShow(){const B=document.getElementById("acBody"),s=CL.s;B.innerHTML
   document.getElementById("acLogin").onclick=go;document.getElementById("acP").onkeydown=e=>{if(e.key==="Enter")go();};setTimeout(()=>{const x=document.getElementById("acU");if(x)x.focus();},50);return;}
  B.innerHTML=`<div>เข้าสู่ระบบในชื่อ <b>${esc(s.name)}</b> <span class="cb-note">(${esc(fmtId(s.user))}${s.role==="admin"?" · ผู้ดูแลระบบ":""})</span></div>
   <div class="row"><button id="acDocs" class="pri">งานของฉันบน cloud</button><button id="acPwT">เปลี่ยนรหัสผ่าน</button><button id="acOut">ออกจากระบบ</button></div>
-  <div id="acPw" style="display:none"><div class="row"><input id="acOld" type="password" placeholder="รหัสผ่านเดิม" autocomplete="current-password"><input id="acNew" type="password" placeholder="รหัสผ่านใหม่ (อย่างน้อย 6 ตัว)" autocomplete="new-password"><button id="acPwGo" class="pri">บันทึก</button></div></div>
+  <div id="acPw" style="display:none;border:1px solid #e1e6ec;border-radius:8px;padding:8px 10px;margin:6px 0"><b>เปลี่ยนรหัสผ่าน</b>   <!-- R-110 ฉลากชัดเจนทุกช่อง -->
+  <label class="pwl">รหัสผ่านเดิม (ที่ใช้อยู่ตอนนี้)<input id="acOld" type="password" autocomplete="current-password"></label>
+  <label class="pwl">รหัสผ่านใหม่ (อย่างน้อย 6 ตัว)<input id="acNew" type="password" autocomplete="new-password"></label>
+  <label class="pwl">ยืนยันรหัสผ่านใหม่ (พิมพ์ซ้ำ)<input id="acNew2" type="password" autocomplete="new-password"></label>
+  <label class="cb-note" style="display:flex;gap:5px;align-items:center;margin:4px 0"><input type="checkbox" id="acShow">แสดงรหัสผ่าน</label>
+  <div class="row"><button id="acPwGo" class="pri">บันทึกรหัสผ่านใหม่</button></div></div>
   <div id="acMsg" class="msg"></div>${s.role==="admin"?`<h4>คำขอสมัครรออนุมัติ</h4><div id="auPend"><div class="cb-note">กำลังโหลด…</div></div><h4>จัดการผู้ใช้</h4><div class="cb-note">ค้นหาด้วยชื่อหรือชื่อผู้ใช้ (ระบบไม่แสดงรายชื่อทั้งหมด)</div>
   <div class="row"><input id="auQ" placeholder="ค้นหาด้วยชื่อ หรือเลขบัตรประชาชน" style="flex:1"><button id="auFind">ค้นหา</button></div><div id="auList"></div>
   <h4>เพิ่มผู้ใช้</h4>${profForm("au",true)}<div class="row"><button id="auAdd" class="pri">เพิ่มผู้ใช้</button></div>`:""}`;
  document.getElementById("acDocs").onclick=()=>{document.getElementById("acct").style.display="none";document.getElementById("bDrafts").click();};
  document.getElementById("acPwT").onclick=()=>{const x=document.getElementById("acPw");x.style.display=x.style.display==="none"?"":"none";};
- document.getElementById("acPwGo").onclick=async()=>{try{await cApi("chpw",{old:document.getElementById("acOld").value,pw:document.getElementById("acNew").value});acMsg("เปลี่ยนรหัสผ่านแล้ว",true);document.getElementById("acPw").style.display="none";}catch(e){acMsg(e.message);}};
+ document.getElementById("acShow").onchange=e=>{["acOld","acNew","acNew2"].forEach(k=>document.getElementById(k).type=e.target.checked?"text":"password");};
+ document.getElementById("acPwGo").onclick=async()=>{const o=document.getElementById("acOld").value,n=document.getElementById("acNew").value;
+  if(!o){acMsg("กรอกรหัสผ่านเดิม");return;}if(n.length<6){acMsg("รหัสผ่านใหม่ต้องมีอย่างน้อย 6 ตัว");return;}if(n!==document.getElementById("acNew2").value){acMsg("รหัสผ่านใหม่ทั้งสองช่องไม่ตรงกัน");return;}
+  try{await cApi("chpw",{old:o,pw:n});["acOld","acNew","acNew2"].forEach(k=>document.getElementById(k).value="");acMsg("เปลี่ยนรหัสผ่านแล้ว",true);document.getElementById("acPw").style.display="none";}catch(e){acMsg(e.message);}};
  document.getElementById("acOut").onclick=async()=>{try{await cApi("logout");}catch(e){}CL.s=null;CDOC={};cdocSet("x",null);acctBtn();acctShow();msgFlash("ออกจากระบบแล้ว");};
  if(s.role!=="admin")return;
  const find=async()=>{const L=document.getElementById("auList");L.innerHTML='<div class="cb-note">กำลังค้นหา…</div>';

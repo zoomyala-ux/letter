@@ -262,6 +262,14 @@ with sync_playwright() as p:
      $('drafts').querySelector('.cbf button[data-f="template"]').click();await w(100);o.push($('cbList').querySelectorAll('.it').length===1&&/ใช้ต้นแบบ/.test($('cbList').textContent));
      $('drClose').click();$('bAcct').click();$('acOut').click();await w(60);$('acClose').click();D=JSON.parse(keep);save();renderForm();update();CFILT='all';delete window.__CLOUD_TEST;acctBtn();return o}""")
     check("R-109", all(r109), "cloud 3 กลุ่ม ยังไม่เสร็จ/เสร็จแล้ว/ต้นแบบ · ใช้ต้นแบบเป็นงานใหม่ ต้นแบบไม่ถูกเขียนทับ "+str(r109))
+    r110 = pg.evaluate("""async()=>{window.__CLOUD_TEST="https://mock.test/exec";acctBtn();const w=ms=>new Promise(r=>setTimeout(r,ms)),$=id=>document.getElementById(id),o=[];
+     const pw=(window.__gasLog.join(' ').match(/รหัสผ่านชั่วคราว: (\\S+)/)||[])[1];$('bAcct').click();$('acU').value='admin';$('acP').value=pw;$('acLogin').click();await w(80);
+     $('acPwT').click();const L=[...$('acPw').querySelectorAll('label.pwl')].map(l=>l.textContent);o.push(L.length===3&&/เดิม/.test(L[0])&&/ใหม่/.test(L[1])&&/ยืนยัน/.test(L[2]));
+     $('acOld').value=pw;$('acNew').value='newpass1';$('acNew2').value='other';$('acPwGo').click();await w(60);o.push(/ไม่ตรงกัน/.test($('acMsg').textContent));
+     $('acNew2').value='newpass1';$('acPwGo').click();await w(80);o.push(/เปลี่ยนรหัสผ่านแล้ว/.test($('acMsg').textContent));
+     $('acOut').click();await w(60);$('acU').value='admin';$('acP').value='newpass1';$('acLogin').click();await w(80);o.push(/ผู้ดูแล/.test($('bAcct').textContent));
+     await cApi('chpw',{old:'newpass1',pw:pw});$('acOut').click();await w(60);$('acClose').click();delete window.__CLOUD_TEST;acctBtn();return o}""")
+    check("R-110", all(r110), "หน้าเปลี่ยนรหัสผ่านมีฉลาก รหัสเดิม/ใหม่/ยืนยัน และตรวจว่าตรงกัน "+str(r110))
     check("ERR", not errs, "; ".join(errs[:3]))
     b.close()
 
