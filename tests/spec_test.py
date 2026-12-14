@@ -247,6 +247,21 @@ with sync_playwright() as p:
      $('acOut').click();await w(60);$('acU').value=ID2;$('acP').value='pass123';$('acLogin').click();await w(60);o.push(/ทดสอบ/.test($('bAcct').textContent));
      $('acOut').click();await w(60);$('acClose').click();delete window.__CLOUD_TEST;acctBtn();return o}""")
     check("R-107", all(r107), "สมัครใช้งาน → รอผู้ดูแลอนุมัติ → อนุญาตแล้วเข้าสู่ระบบได้ "+str(r107))
+    r109 = pg.evaluate("""async()=>{window.__CLOUD_TEST="https://mock.test/exec";acctBtn();const w=ms=>new Promise(r=>setTimeout(r,ms)),$=id=>document.getElementById(id),o=[];
+     const pw=(window.__gasLog.join(' ').match(/รหัสผ่านชั่วคราว: (\\S+)/)||[])[1];const keep=JSON.stringify(D);
+     $('bAcct').click();$('acU').value='admin';$('acP').value=pw;$('acLogin').click();await w(80);$('acClose').click();
+     const n=async()=>(await cApi('list')).docs;const before=(await n()).length;
+     D.subject='ต้นแบบขออนุมัติ';$('bDrafts').click();await w(80);$('drName').value='ต้นแบบ A';$('cbTpl').click();await w(100);
+     let L=await n();o.push(L.filter(d=>d.status==='template').length===1&&L.length===before+1);
+     const tpl=L.find(d=>d.status==='template');
+     await cloudOpen(tpl.id,true);await w(60);o.push(D.subject==='ต้นแบบขออนุมัติ'&&!CDOC[TYPE]);
+     D.subject='งานจริงจากต้นแบบ';$('bDrafts').click();await w(80);$('drName').value='งานจริง';$('cbDraft').click();await w(100);
+     L=await n();o.push(L.length===before+2&&L.find(d=>d.id===tpl.id).status==='template');
+     const g=await cApi('get',{id:tpl.id});o.push(g.data.subject==='ต้นแบบขออนุมัติ');
+     $('cbFinal').click();await w(100);L=await n();o.push(L.length===before+2&&L.some(d=>d.status==='final'));
+     $('drafts').querySelector('.cbf button[data-f="template"]').click();await w(100);o.push($('cbList').querySelectorAll('.it').length===1&&/ใช้ต้นแบบ/.test($('cbList').textContent));
+     $('drClose').click();$('bAcct').click();$('acOut').click();await w(60);$('acClose').click();D=JSON.parse(keep);save();renderForm();update();CFILT='all';delete window.__CLOUD_TEST;acctBtn();return o}""")
+    check("R-109", all(r109), "cloud 3 กลุ่ม ยังไม่เสร็จ/เสร็จแล้ว/ต้นแบบ · ใช้ต้นแบบเป็นงานใหม่ ต้นแบบไม่ถูกเขียนทับ "+str(r109))
     check("ERR", not errs, "; ".join(errs[:3]))
     b.close()
 

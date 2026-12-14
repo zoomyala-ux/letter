@@ -12,7 +12,7 @@ body{margin:0;font-family:var(--ui);background:#e9edf2;color:#1d2530}
 #side{width:780px;min-width:460px;max-width:58vw;background:#fff;border-right:1px solid #cfd6df;display:flex;flex-direction:column}
 #side header{padding:12px 14px;border-bottom:1px solid #e1e6ec}
 #side h1{font-size:17px;margin:0 0 8px;display:flex;align-items:center;justify-content:space-between;gap:8px}.hbtn{display:flex;gap:6px}#bAcct{font:inherit;font-size:12px;font-weight:400;padding:3px 9px;border:1px solid #c5cfdb;border-radius:14px;background:#fff;color:#1f5fbf;cursor:pointer;white-space:nowrap}#bAcct.on{background:#eef4fc;border-color:#9bb8e3}@media print{#bAcct{display:none}}
-#acct .row{display:flex;gap:6px;margin:6px 0;flex-wrap:wrap;align-items:center}#acct input,#acct select{font:inherit;font-size:14px;padding:5px 8px;border:1px solid #c5cfdb;border-radius:6px}#acct .msg{min-height:18px;font-size:13px;margin:4px 0}#acct .msg.err{color:#b42318}#acct .msg.ok{color:#18794e}#acct h4{margin:12px 0 4px;font-size:14px}.cb-note{font-size:12.5px;color:#6b7684}#cloudBox{border:1px solid #d6e2f3;background:#f6f9fe;border-radius:8px;padding:8px 10px;margin-bottom:12px}#cloudBox .st{font-size:11px;border-radius:4px;padding:1px 6px;margin-left:6px}#cloudBox .st.draft{background:#fff3b0}#cloudBox .st.final{background:#d6f5e3}
+#acct .row{display:flex;gap:6px;margin:6px 0;flex-wrap:wrap;align-items:center}#acct input,#acct select{font:inherit;font-size:14px;padding:5px 8px;border:1px solid #c5cfdb;border-radius:6px}#acct .msg{min-height:18px;font-size:13px;margin:4px 0}#acct .msg.err{color:#b42318}#acct .msg.ok{color:#18794e}#acct h4{margin:12px 0 4px;font-size:14px}.cb-note{font-size:12.5px;color:#6b7684}#cloudBox{border:1px solid #d6e2f3;background:#f6f9fe;border-radius:8px;padding:8px 10px;margin-bottom:12px}#cloudBox .st{font-size:11px;border-radius:4px;padding:1px 6px;margin-left:6px}#cloudBox .st.draft{background:#fff3b0}#cloudBox .st.final{background:#d6f5e3}#cloudBox .st.template{background:#e3e0fb}.cbf{display:flex;gap:4px;margin:8px 0 2px;flex-wrap:wrap}.cbf button{border-radius:14px!important;font-size:12.5px!important;padding:2px 10px!important}.cbf button.on{background:#1f5fbf!important;color:#fff;border-color:#1f5fbf!important}
 #bFb{font:inherit;font-size:12px;font-weight:400;padding:3px 9px;border:1px solid #c5cfdb;border-radius:14px;background:#fff;color:#1f5fbf;cursor:pointer;white-space:nowrap}#bFb:hover{background:#eef4fc}@media print{#bFb{display:none}}
 .tabs{display:flex;flex-wrap:wrap;gap:4px}
 .tabs button{border:1px solid #c5cfdb;background:#f5f7fa;border-radius:6px;padding:5px 9px;font:inherit;font-size:13px;cursor:pointer}
@@ -312,7 +312,7 @@ let TYPE = store.get("thdoc_type") || "ext";
 let D = {};
 function defaults(){return {v:DATA_VERSION,fit1:true,font:"TH SarabunIT๙",thai:true,ownerPos:"อัตโนมัติ",sal:"เรียน",kind:"คำสั่ง",date:new Date().toISOString().slice(0,10)}}
 // รุ่นของระบบ (แสดงบนหน้าจอ) และรุ่นโครงข้อมูลที่เก็บในเครื่อง — เพิ่มเลขทุกครั้งที่กฎเปลี่ยนจนค่าเก่าอาจขัดกับกฎใหม่
-const APP_VERSION="2026.12.04f", DATA_VERSION=4;
+const APP_VERSION="2026.12.14a", DATA_VERSION=4;
 function migrate(x){   // ปรับค่าที่เก็บไว้ในเครื่องให้เข้ากับกฎปัจจุบัน (ดู REQUIREMENTS.md)
  if(!x||typeof x!=="object")return {};
  const v=x.v||1;
@@ -1731,30 +1731,44 @@ document.getElementById("bAcct").onclick=()=>{acctShow();document.getElementById
 document.getElementById("acClose").onclick=()=>{document.getElementById("acct").style.display="none";};
 document.getElementById("acct").onclick=e=>{if(e.target.id==="acct")e.target.style.display="none";};
 // งานบน cloud ในหน้า "งานที่บันทึกไว้"
+// R-109 งานบน cloud 3 กลุ่ม: ยังไม่เสร็จ / เสร็จแล้ว / ต้นแบบ (ใช้ต้นแบบ = เปิดเป็นงานใหม่ ต้นแบบเดิมไม่ถูกแก้)
+const CST={draft:"ยังไม่เสร็จ",final:"เสร็จแล้ว",template:"ต้นแบบ"};let CFILT="all";
 async function cloudRender(){const B=document.getElementById("cloudBox");if(!B)return;if(!cloudOn()){B.style.display="none";return;}B.style.display="";const s=CL.s;
  if(!s){B.innerHTML=`<div class="cb-note">☁ เก็บงานบน cloud (เปิดแก้ไขต่อจากเครื่องไหนก็ได้) ต้อง<a href="#" id="cbLogin">เข้าสู่ระบบ</a>ก่อน — ไม่บังคับ งานในเครื่องนี้ใช้ได้ตามปกติ</div>`;
   document.getElementById("cbLogin").onclick=e=>{e.preventDefault();document.getElementById("drafts").style.display="none";document.getElementById("bAcct").click();};return;}
  const cur=CDOC[TYPE];
- B.innerHTML=`<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><b style="flex:1">☁ งานบน cloud ของ ${esc(s.name)}</b><button id="cbDraft">บันทึกฉบับร่าง</button><button id="cbFinal" class="pri">บันทึกฉบับเสร็จ</button></div>
-  ${cur?`<div class="cb-note">กำลังแก้ไข: <b>${esc(cur.title)}</b> — บันทึกจะเขียนทับฉบับนี้ <a href="#" id="cbNew">บันทึกเป็นฉบับใหม่แทน</a></div>`:""}<div id="cbMsg" class="cb-note"></div><div id="cbList" style="margin-top:6px"><div class="cb-note">กำลังโหลด…</div></div>`;
- document.getElementById("cbDraft").onclick=()=>cloudSave("draft");document.getElementById("cbFinal").onclick=()=>cloudSave("final");
+ B.innerHTML=`<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><b style="flex:1;min-width:180px">☁ งานบน cloud ของ ${esc(s.name)}</b><button id="cbDraft" title="งานที่ยังทำไม่เสร็จ เปิดมาทำต่อได้">บันทึก: ยังไม่เสร็จ</button><button id="cbFinal" class="pri" title="งานที่ทำเสร็จแล้ว ยังแก้ไขได้ภายหลัง">บันทึก: เสร็จแล้ว</button><button id="cbTpl" title="เก็บไว้เป็นแบบตั้งต้น เปิดใช้ทำงานใหม่ได้เรื่อย ๆ โดยต้นแบบไม่เปลี่ยน">บันทึกเป็นต้นแบบ</button></div>
+  ${cur?`<div class="cb-note">กำลังแก้ไข: <b>${esc(cur.title)}</b> (${CST[cur.status]||""}) — บันทึกจะเขียนทับฉบับนี้ <a href="#" id="cbNew">บันทึกเป็นฉบับใหม่แทน</a></div>`:""}
+  <div class="cbf">${[["all","ทั้งหมด"],["draft","ยังไม่เสร็จ"],["final","เสร็จแล้ว"],["template","ต้นแบบ"]].map(([k,t])=>`<button data-f="${k}" class="${CFILT===k?"on":""}">${t}<span></span></button>`).join("")}</div>
+  <div id="cbMsg" class="cb-note"></div><div id="cbList" style="margin-top:6px"><div class="cb-note">กำลังโหลด…</div></div>`;
+ document.getElementById("cbDraft").onclick=()=>cloudSave("draft");document.getElementById("cbFinal").onclick=()=>cloudSave("final");document.getElementById("cbTpl").onclick=()=>cloudSave("template");
  if(cur)document.getElementById("cbNew").onclick=e=>{e.preventDefault();cdocSet(TYPE,null);cloudRender();};
- try{const j=await cApi("list");const L=document.getElementById("cbList");if(!L)return;L.innerHTML=j.docs.length?"":'<div class="cb-note">ยังไม่มีงานบน cloud</div>';
-  for(const d of j.docs){const r=el("div",{class:"it"});r.innerHTML=`<div class="nm"><span class="tp">${esc(TYPES[d.type]?TYPES[d.type].name:d.type)}</span><b>${esc(d.title)}</b><span class="st ${d.status}">${d.status==="final"?"เสร็จแล้ว":"ฉบับร่าง"}</span><div class="tm">แก้ไขล่าสุด ${drFmt(d.updated)}</div></div>`;
-   const op=el("button",{class:"pri"},"เปิด/แก้ไข");op.onclick=()=>cloudOpen(d.id);
+ B.querySelectorAll(".cbf button").forEach(b=>b.onclick=()=>{CFILT=b.dataset.f;cloudRender();});
+ try{const j=await cApi("list");const L=document.getElementById("cbList");if(!L)return;L.innerHTML="";
+  const cnt={all:j.docs.length,draft:0,final:0,template:0};j.docs.forEach(d=>cnt[d.status]=(cnt[d.status]||0)+1);
+  B.querySelectorAll(".cbf button").forEach(b=>b.querySelector("span").textContent=" "+(cnt[b.dataset.f]||0));
+  const docs=j.docs.filter(d=>CFILT==="all"||d.status===CFILT);
+  if(!docs.length)L.innerHTML=`<div class="cb-note">${j.docs.length?"ไม่มีงานในกลุ่มนี้":"ยังไม่มีงานบน cloud"}</div>`;
+  for(const d of docs){const r=el("div",{class:"it"});r.innerHTML=`<div class="nm"><span class="tp">${esc(TYPES[d.type]?TYPES[d.type].name:d.type)}</span><b>${esc(d.title)}</b><span class="st ${esc(d.status)}">${CST[d.status]||d.status}</span><div class="tm">แก้ไขล่าสุด ${drFmt(d.updated)}</div></div>`;
+   if(d.status==="template"){const use=el("button",{class:"pri",title:"เปิดต้นแบบนี้เป็นงานใหม่ (ต้นแบบเดิมไม่เปลี่ยน)"},"ใช้ต้นแบบ");use.onclick=()=>cloudOpen(d.id,true);
+    const ed=el("button",{},"แก้ต้นแบบ");ed.onclick=()=>cloudOpen(d.id);r.append(use,ed);}
+   else{const op=el("button",{class:"pri"},"เปิด/แก้ไข");op.onclick=()=>cloudOpen(d.id);r.append(op);}
    const dl=el("button",{class:"del"},"ลบ");dl.onclick=async()=>{if(!dl.dataset.ok){dl.dataset.ok=1;dl.textContent="ยืนยันลบ";setTimeout(()=>{if(dl.isConnected){delete dl.dataset.ok;dl.textContent="ลบ";}},3000);return;}
     try{await cApi("del",{id:d.id});for(const k in CDOC)if(CDOC[k].id===d.id)cdocSet(k,null);cloudRender();}catch(e){document.getElementById("cbMsg").textContent=e.message;}};
-   r.append(op,dl);L.appendChild(r);}}
+   r.append(dl);L.appendChild(r);}}
  catch(e){const L=document.getElementById("cbList");if(L)L.innerHTML="";const m=document.getElementById("cbMsg");if(m)m.textContent=e.message;if(!CL.s)cloudRender();}}
-async function cloudSave(status,asNew){const m=document.getElementById("cbMsg"),cur=asNew?null:CDOC[TYPE];
+async function cloudSave(status,asNew){const m=document.getElementById("cbMsg");let cur=asNew?null:CDOC[TYPE];
+ if(cur&&(cur.status==="template")!==(status==="template"))cur=null;   // ต้นแบบ ↔ งาน: บันทึกเป็นฉบับใหม่เสมอ ไม่เขียนทับกัน
  const title=(document.getElementById("drName").value||"").trim()||drDefName();if(m)m.textContent="กำลังบันทึก…";
  try{const j=await cApi("save",{id:cur&&cur.id,base:cur&&cur.updated,type:TYPE,title,status,data:JSON.parse(JSON.stringify(D))});
-  cdocSet(TYPE,{id:j.id,updated:j.updated,title});msgFlash(`บันทึก "${title}" บน cloud แล้ว (${status==="final"?"ฉบับเสร็จ":"ฉบับร่าง"})`);cloudRender();}
+  cdocSet(TYPE,{id:j.id,updated:j.updated,title,status});msgFlash(`บันทึก "${title}" บน cloud แล้ว (${CST[status]})`);CFILT="all";cloudRender();}
  catch(e){if(e.message==="conflict"){if(m){m.innerHTML='ฉบับบน cloud ถูกแก้ไขจากเครื่องอื่นหลังจากที่เปิดมา — <a href="#" id="cbAsNew">บันทึกเป็นฉบับใหม่</a> หรือ <a href="#" id="cbForce">เขียนทับ</a>';
    document.getElementById("cbAsNew").onclick=ev=>{ev.preventDefault();cloudSave(status,true);};document.getElementById("cbForce").onclick=ev=>{ev.preventDefault();cdocSet(TYPE,Object.assign({},cur,{updated:e.j.updated}));cloudSave(status);};}}
   else if(m)m.textContent=e.message;}}
-async function cloudOpen(id){const m=document.getElementById("cbMsg");if(m)m.textContent="กำลังเปิด…";
- try{const j=await cApi("get",{id});drOpenType(j.type,j.data);cdocSet(j.type,{id:j.id,updated:j.updated,title:j.title});document.getElementById("drafts").style.display="none";msgFlash(`เปิด "${j.title}" จาก cloud แล้ว — แก้ไขแล้วกด "งานที่บันทึกไว้" → บันทึก เพื่อเก็บกลับ`);}
+async function cloudOpen(id,useTpl){const m=document.getElementById("cbMsg");if(m)m.textContent="กำลังเปิด…";
+ try{const j=await cApi("get",{id});drOpenType(j.type,j.data);document.getElementById("drafts").style.display="none";
+  if(useTpl){cdocSet(j.type,null);msgFlash(`เปิดต้นแบบ "${j.title}" เป็นงานใหม่แล้ว — ต้นแบบเดิมไม่เปลี่ยน`);}
+  else{cdocSet(j.type,{id:j.id,updated:j.updated,title:j.title,status:j.status});msgFlash(`เปิด "${j.title}" จาก cloud แล้ว — แก้ไขแล้วกด "งานที่บันทึกไว้" เพื่อบันทึกกลับ`);}}
  catch(e){if(m)m.textContent=e.message;}}
 // R-91 ส่งออกครบทุกอย่างที่เก็บในเครื่อง (งาน, ผู้ลงนาม, ประวัติที่เคยกรอก, คำที่เพิ่มในพจนานุกรม, หนังสือที่กรอกค้าง, รูปครุฑ) เพื่อย้ายเครื่อง/ย้ายเว็บ
 const allStore=()=>{const o={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith("thdoc_")&&k!=="thdoc_drafts")o[k]=localStorage.getItem(k);}}catch(e){}return o;};

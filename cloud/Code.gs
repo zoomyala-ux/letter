@@ -229,7 +229,7 @@ function saveDoc(me, q) {
   var json = JSON.stringify(q.data || {});
   if (json.length > CHUNK * NCHUNK) return { ok: false, err: 'เอกสารใหญ่เกินไป' };
   var parts = []; for (var i = 0; i < NCHUNK; i++) parts.push(json.slice(i * CHUNK, (i + 1) * CHUNK));
-  var now = Date.now(), s = sh('docs'), title = String(q.title || '').slice(0, 200), status = q.status === 'final' ? 'final' : 'draft';
+  var now = Date.now(), s = sh('docs'), title = String(q.title || '').slice(0, 200), status = ({ final: 1, template: 1 })[q.status] ? q.status : 'draft';  // draft=ยังไม่เสร็จ final=เสร็จแล้ว template=ต้นแบบ (R-109)
   var d = q.id ? findDoc(me, q.id) : null;
   if (q.id && !d) return { ok: false, err: 'ไม่พบเอกสาร' };
   if (d) {
