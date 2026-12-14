@@ -268,3 +268,11 @@ function hash(salt, pw) {
   return Utilities.base64Encode(b);
 }
 function out(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+
+/** ปลดล็อกบัญชีที่ใส่รหัสผิดหลายครั้ง (เรียกใช้จากหน้าแก้ไข Apps Script ได้ทันที ไม่ต้องรอ) */
+function unlockAll() {
+  var v = sh('users').getDataRange().getValues(), k = [];
+  for (var i = 1; i < v.length; i++) k.push('fail_' + String(v[i][0]).toLowerCase(), 'fail_' + String(v[i][15]).toLowerCase());
+  CacheService.getScriptCache().removeAll(k);
+  Logger.log('ปลดล็อกแล้ว ' + (v.length - 1) + ' บัญชี');
+}
