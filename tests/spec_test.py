@@ -220,36 +220,36 @@ with sync_playwright() as p:
     r105 = pg.evaluate("""async gs=>{window.__gas=(new Function(gs+"\\nreturn {doPost:doPost,setup:setup};"))();window.__gas.setup();
      const pw=(window.__gasLog.join(' ').match(/รหัสผ่านชั่วคราว: (\\S+)/)||[])[1];window.__CLOUD_TEST="https://mock.test/exec";const of=window.fetch;
      window.fetch=async(u,o)=>u===window.__CLOUD_TEST?new Response(window.__gas.doPost({postData:{contents:o.body}}).getContent()):of(u,o);
-     const w=ms=>new Promise(r=>setTimeout(r,ms)),$=id=>document.getElementById(id),o=[];document.querySelectorAll('#tabs button')[0].click();acctBtn();
+     window.LI=async(u,p)=>{document.getElementById('bAcct').click();document.getElementById('acU').value=u;document.getElementById('acP').value=p;document.getElementById('acLogin').click();await new Promise(r=>setTimeout(r,80));};window.LO=async()=>{document.getElementById('bAcct').click();document.getElementById('acOut').click();await new Promise(r=>setTimeout(r,60));};const w=ms=>new Promise(r=>setTimeout(r,ms)),$=id=>document.getElementById(id),o=[];document.querySelectorAll('#tabs button')[0].click();acctBtn();
      $('drafts').style.display='flex';await cloudRender();o.push(!!$('cbLogin'));$('drafts').style.display='none';
-     $('bAcct').click();$('acU').value='admin';$('acP').value=pw;$('acLogin').click();await w(60);
+     await LI('admin',pw);$('bAcct').click();$('acUsers').click();await w(60);
      const mk=b=>{let t=0;for(let i=0;i<12;i++)t+=+b[i]*(13-i);return b+((11-t%11)%10)};const fill=(x,id,pw)=>{$(x+'U').value=id;$(x+'Pf').value='นาย';$(x+'F').value='ทดสอบ';$(x+'L').value='ระบบ';$(x+'Po').value='นักวิชาการ';$(x+'O').value='สำนักงานจังหวัดยะลา';$(x+'T').value='073212345';$(x+'P').value=pw;if($(x+'P2'))$(x+'P2').value=pw;};const ID1='somchai@yala.go.th';fill('au','x1@mail',' abc123');$('auAdd').click();await w(40);o.push(/อีเมลไม่ถูกต้อง/.test($('acMsg').textContent));fill('au','SomChai@Yala.go.th','abc123');$('auAdd').click();await w(60);
      $('auQ').value='';$('auFind').click();await w(60);o.push($('auList').querySelectorAll('.it').length===0);
      $('auQ').value='somchai';$('auFind').click();await w(60);o.push($('auList').querySelectorAll('.it').length===1);
-     $('acOut').click();await w(60);$('acU').value=ID1;$('acP').value='abc123';$('acLogin').click();await w(60);$('acClose').click();
+     $('acClose').click();await LO();await LI(ID1,'abc123');
      const keep=JSON.stringify(D);D.subject='ทดสอบ cloud';$('bDrafts').click();await w(80);$('cbDraft').click();await w(80);
      D.subject='ฉบับแก้';$('cbFinal').click();await w(80);o.push($('cbList').querySelectorAll('.it').length===1&&/เสร็จแล้ว/.test($('cbList').textContent));
      D.subject='x';$('cbList').querySelector('button.pri').click();await w(80);o.push(D.subject==='ฉบับแก้');
-     $('bAcct').click();$('acOut').click();await w(60);$('acU').value='admin';$('acP').value=pw;$('acLogin').click();await w(60);$('acClose').click();
+     await LO();await LI('admin',pw);
      $('bDrafts').click();await w(80);o.push($('cbList').querySelectorAll('.it').length===0);$('drClose').click();
      o.push(!('cloud_sess' in allStore())&&!JSON.stringify(window.__gasSheets.users.d).includes('abc123'));
-     $('bAcct').click();$('acOut').click();await w(60);$('acClose').click();D=JSON.parse(keep);save();renderForm();update();delete window.__CLOUD_TEST;acctBtn();return o}""",open(os.path.join(os.path.dirname(__file__),'..','cloud','Code.gs'),encoding='utf-8').read())
+     await LO();D=JSON.parse(keep);save();renderForm();update();delete window.__CLOUD_TEST;acctBtn();return o}""",open(os.path.join(os.path.dirname(__file__),'..','cloud','Code.gs'),encoding='utf-8').read())
     check("R-105", all(r105), "บัญชีผู้ใช้/cloud: ไม่บังคับ, ค้นหาผู้ใช้ไม่ดึงทั้งหมด, บันทึก/แก้/เปิด, แยกของใครของมัน, ไม่เก็บรหัสผ่านจริง "+str(r105))
     check("R-106", pg.evaluate("""()=>{const bs=document.querySelectorAll('#tabs button'),fs=k=>{bs[k].click();return parseFloat(getComputedStyle(document.querySelector('#form .f input[type=text]')).fontSize)};
       const a=fs(1),b=fs(4);bs[0].click();return a>=16&&b<16}"""), "ตัวหนังสือหน้ากรอกใหญ่ขึ้น ยกเว้นบันทึกย่อ")
     r107 = pg.evaluate("""async()=>{window.__CLOUD_TEST="https://mock.test/exec";acctBtn();const w=ms=>new Promise(r=>setTimeout(r,ms)),$=id=>document.getElementById(id),o=[];
      const pw=(window.__gasLog.join(' ').match(/รหัสผ่านชั่วคราว: (\\S+)/)||[])[1];
      const mk=b=>{let t=0;for(let i=0;i<12;i++)t+=+b[i]*(13-i);return b+((11-t%11)%10)};const fill=(x,id,pw)=>{$(x+'U').value=id;$(x+'Pf').value='นาย';$(x+'F').value='ทดสอบ';$(x+'L').value='ระบบ';$(x+'Po').value='นักวิชาการ';$(x+'O').value='สำนักงานจังหวัดยะลา';$(x+'T').value='073212345';$(x+'P').value=pw;if($(x+'P2'))$(x+'P2').value=pw;};const ID2='reg.user@gmail.com';$('bAcct').click();$('acRegT').click();fill('rg','1234567890123','pass123');$('rgGo').click();await w(60);o.push(/ไม่ถูกต้อง/.test($('acMsg').textContent));fill('rg',ID2,'pass123');$('rgGo').click();await w(60);
-     o.push(/ส่งคำขอ/.test($('acMsg').textContent));
-     $('acU').value=ID2;$('acP').value='pass123';$('acLogin').click();await w(60);o.push(/รอผู้ดูแล/.test($('acMsg').textContent));
-     $('acU').value='admin';$('acP').value=pw;$('acLogin').click();await w(80);o.push($('auPend').querySelectorAll('.it').length===1);
+     o.push(/ส่งคำขอ/.test($('acReg').textContent));
+     await LI(ID2,'pass123');o.push(/รอผู้ดูแล/.test($('acMsg').textContent));
+     await LI('admin',pw);$('bAcct').click();$('acUsers').click();await w(80);o.push($('auPend').querySelectorAll('.it').length===1);
      $('auPend').querySelector('button.pri').click();await w(80);o.push($('auPend').querySelectorAll('.it').length===0);
-     $('acOut').click();await w(60);$('acU').value=ID2;$('acP').value='pass123';$('acLogin').click();await w(60);o.push(/ทดสอบ/.test($('bAcct').textContent));
-     $('acOut').click();await w(60);$('acClose').click();delete window.__CLOUD_TEST;acctBtn();return o}""")
+     $('acClose').click();await LO();await LI(ID2,'pass123');o.push(/ทดสอบ/.test($('bAcct').textContent));
+     await LO();delete window.__CLOUD_TEST;acctBtn();return o}""")
     check("R-112", all(r107), "ล็อกอินด้วยอีเมล · สมัครใช้งาน → รอผู้ดูแลอนุมัติ → อนุญาตแล้วเข้าสู่ระบบได้ "+str(r107))
     r109 = pg.evaluate("""async()=>{window.__CLOUD_TEST="https://mock.test/exec";acctBtn();const w=ms=>new Promise(r=>setTimeout(r,ms)),$=id=>document.getElementById(id),o=[];
      const pw=(window.__gasLog.join(' ').match(/รหัสผ่านชั่วคราว: (\\S+)/)||[])[1];const keep=JSON.stringify(D);
-     $('bAcct').click();$('acU').value='admin';$('acP').value=pw;$('acLogin').click();await w(80);$('acClose').click();
+     await LI('admin',pw);
      const n=async()=>(await cApi('list')).docs;const before=(await n()).length;
      D.subject='ต้นแบบขออนุมัติ';$('bDrafts').click();await w(80);$('drName').value='ต้นแบบ A';$('cbTpl').click();await w(100);
      let L=await n();o.push(L.filter(d=>d.status==='template').length===1&&L.length===before+1);
@@ -260,15 +260,15 @@ with sync_playwright() as p:
      const g=await cApi('get',{id:tpl.id});o.push(g.data.subject==='ต้นแบบขออนุมัติ');
      $('cbFinal').click();await w(100);L=await n();o.push(L.length===before+2&&L.some(d=>d.status==='final'));
      $('drafts').querySelector('.cbf button[data-f="template"]').click();await w(100);o.push($('cbList').querySelectorAll('.it').length===1&&/ใช้ต้นแบบ/.test($('cbList').textContent));
-     $('drClose').click();$('bAcct').click();$('acOut').click();await w(60);$('acClose').click();D=JSON.parse(keep);save();renderForm();update();CFILT='all';delete window.__CLOUD_TEST;acctBtn();return o}""")
+     $('drClose').click();await LO();D=JSON.parse(keep);save();renderForm();update();CFILT='all';delete window.__CLOUD_TEST;acctBtn();return o}""")
     check("R-109", all(r109), "cloud 3 กลุ่ม ยังไม่เสร็จ/เสร็จแล้ว/ต้นแบบ · ใช้ต้นแบบเป็นงานใหม่ ต้นแบบไม่ถูกเขียนทับ "+str(r109))
     r110 = pg.evaluate("""async()=>{window.__CLOUD_TEST="https://mock.test/exec";acctBtn();const w=ms=>new Promise(r=>setTimeout(r,ms)),$=id=>document.getElementById(id),o=[];
-     const pw=(window.__gasLog.join(' ').match(/รหัสผ่านชั่วคราว: (\\S+)/)||[])[1];$('bAcct').click();$('acU').value='admin';$('acP').value=pw;$('acLogin').click();await w(80);
-     $('acPwT').click();const L=[...$('acPw').querySelectorAll('label.pwl')].map(l=>l.textContent);o.push(L.length===3&&/เดิม/.test(L[0])&&/ใหม่/.test(L[1])&&/ยืนยัน/.test(L[2]));
+     const pw=(window.__gasLog.join(' ').match(/รหัสผ่านชั่วคราว: (\\S+)/)||[])[1];await LI('admin',pw);
+     $('bAcct').click();$('acPwT').click();const L=[...$('acPw').querySelectorAll('label.pwl')].map(l=>l.textContent);o.push(L.length===3&&/เดิม/.test(L[0])&&/ใหม่/.test(L[1])&&/ยืนยัน/.test(L[2]));
      $('acOld').value=pw;$('acNew').value='newpass1';$('acNew2').value='other';$('acPwGo').click();await w(60);o.push(/ไม่ตรงกัน/.test($('acMsg').textContent));
      $('acNew2').value='newpass1';$('acPwGo').click();await w(80);o.push(/เปลี่ยนรหัสผ่านแล้ว/.test($('acMsg').textContent));
-     $('acOut').click();await w(60);$('acU').value='admin';$('acP').value='newpass1';$('acLogin').click();await w(80);o.push(/ผู้ดูแล/.test($('bAcct').textContent));
-     await cApi('chpw',{old:'newpass1',pw:pw});$('acOut').click();await w(60);$('acClose').click();delete window.__CLOUD_TEST;acctBtn();return o}""")
+     $('acClose').click();await LO();await LI('admin','newpass1');o.push(/ผู้ดูแล/.test($('bAcct').textContent));
+     await cApi('chpw',{old:'newpass1',pw:pw});await LO();delete window.__CLOUD_TEST;acctBtn();return o}""")
     check("R-110", all(r110), "หน้าเปลี่ยนรหัสผ่านมีฉลาก รหัสเดิม/ใหม่/ยืนยัน และตรวจว่าตรงกัน "+str(r110))
     r111 = pg.evaluate("""async()=>{window.__CLOUD_TEST="https://mock.test/exec";acctBtn();const w=ms=>new Promise(r=>setTimeout(r,ms)),$=id=>document.getElementById(id),o=[];
      const pw=(window.__gasLog.join(' ').match(/รหัสผ่านชั่วคราว: (\\S+)/)||[])[1];const keep=JSON.stringify(D);
@@ -287,8 +287,14 @@ with sync_playwright() as p:
      const g=await cApi('get',{id:sv.id});o.push(g.owner===U3&&g.data.subject==='ผู้ดูแลแก้');
      $('drClose').click();CSCOPE='me';await cApi('logout');CL.s=null;cdocSet(TYPE,null);D=JSON.parse(keep);save();renderForm();update();delete window.__CLOUD_TEST;acctBtn();return o}""")
     check("R-111", all(r111), "ผู้ดูแลเห็น/เปิด/แก้งานของทุกคน (เจ้าของเดิมไม่เปลี่ยน) ผู้ใช้ทั่วไปเห็นเฉพาะของตัวเอง "+str(r111))
-    check("R-113", pg.evaluate("""()=>{const $=id=>document.getElementById(id),v=id=>$(id).style.display!=='none';window.__CLOUD_TEST="https://mock.test/exec";acctBtn();$('bAcct').click();
-      const o=[v('acLog')&&!v('acReg')];$('acRegT').click();o.push(!v('acLog')&&v('acReg'));$('acBack').click();o.push(v('acLog')&&!v('acReg'));$('acClose').click();delete window.__CLOUD_TEST;acctBtn();return o.every(x=>x)}"""), "ฟอร์มสมัครซ่อนไว้ แสดงเมื่อกดลิงก์ และกลับหน้าเข้าสู่ระบบได้")
+    r113 = pg.evaluate("""async()=>{const $=id=>document.getElementById(id),v=id=>!!$(id)&&$(id).offsetParent!==null,w=ms=>new Promise(r=>setTimeout(r,ms));window.__CLOUD_TEST="https://mock.test/exec";acctBtn();const o=[];
+      const pw=(window.__gasLog.join(' ').match(/รหัสผ่านชั่วคราว: (\\S+)/)||[])[1];
+      o.push(v('bReg'));$('bAcct').click();o.push(v('acU')&&!$('rgU')&&!$('auPend')&&!$('acOld'));$('acRegT').click();o.push(v('rgU')&&!$('acU'));$('acBack').click();o.push(v('acU')&&!$('rgU'));$('acClose').click();
+      $('bReg').click();o.push(v('rgU')&&!$('acU')&&/สมัคร/.test($('acTitle').textContent));$('acClose').click();
+      await LI('admin',pw);o.push(!v('bReg')&&!v('acct'));$('bAcct').click();o.push(v('acMenu')&&!!$('acUsers')&&!!$('acOut')&&!!$('acPwT'));
+      $('acUsers').click();await w(60);o.push(/จัดการผู้ใช้/.test($('acTitle').textContent)&&$('acBody').querySelectorAll('.aut button').length===3&&!$('acU')&&!$('rgU'));
+      $('acClose').click();$('bAcct').click();$('acPwT').click();o.push(v('acOld')&&!$('auPend'));$('acClose').click();await LO();o.push(v('bReg'));delete window.__CLOUD_TEST;acctBtn();return o}""")
+    check("R-114", all(r113), "หน้าเข้าสู่ระบบ / สมัคร / เปลี่ยนรหัส / จัดการผู้ใช้ แยกกัน · เมนูบัญชีหลังเข้าสู่ระบบ "+str(r113))
     check("ERR", not errs, "; ".join(errs[:3]))
     b.close()
 
