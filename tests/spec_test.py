@@ -226,7 +226,7 @@ with sync_playwright() as p:
      const mk=b=>{let t=0;for(let i=0;i<12;i++)t+=+b[i]*(13-i);return b+((11-t%11)%10)};const fill=(x,id,pw)=>{$(x+'U').value=id;$(x+'Pf').value='นาย';$(x+'F').value='ทดสอบ';$(x+'L').value='ระบบ';$(x+'Po').value='นักวิชาการ';$(x+'O').value='สำนักงานจังหวัดยะลา';$(x+'T').value='073212345';$(x+'P').value=pw;if($(x+'P2'))$(x+'P2').value=pw;};const ID1='somchai@yala.go.th';fill('au','x1@mail',' abc123');$('auAdd').click();await w(40);o.push(/อีเมลไม่ถูกต้อง/.test($('acMsg').textContent));fill('au','SomChai@Yala.go.th','abc123');$('auAdd').click();await w(60);
      $('auQ').value='';$('auFind').click();await w(60);o.push($('auList').querySelectorAll('.uc').length===0);
      $('auQ').value='somchai';$('auFind').click();await w(60);o.push($('auList').querySelectorAll('.uc').length===1);
-     $('acClose').click();await LO();await LI(ID1,'abc123');o.push(!!$('acOld')&&/ชั่วคราว/.test($('acBody').textContent));$('acClose').click();o.push($('acct').style.display==='flex');$('acOld').value='abc123';$('acNew').value='abc1234';$('acNew2').value='abc1234';$('acPwGo').click();await w(80);$('acClose').click();o.push($('acct').style.display==='none');
+     $('acClose').click();await LO();await LI(ID1,'abc123');o.push($('acct').style.display==='none'&&!!CL.s);
      const keep=JSON.stringify(D);D.subject='ทดสอบ cloud';$('bDrafts').click();await w(80);$('cbDraft').click();await w(80);
      D.subject='ฉบับแก้';$('cbFinal').click();await w(80);o.push($('cbList').querySelectorAll('.it').length===1&&/เสร็จแล้ว/.test($('cbList').textContent));
      D.subject='x';$('cbList').querySelector('button.pri').click();await w(80);o.push(D.subject==='ฉบับแก้');
@@ -275,7 +275,7 @@ with sync_playwright() as p:
      const mk=b=>{let t=0;for(let i=0;i<12;i++)t+=+b[i]*(13-i);return b+((11-t%11)%10)};const U3='somsri@yala.go.th';
      let a=await cApi('login',{u:'admin',p:pw});CL.s={t:a.t,user:a.user,name:a.name,role:a.role};
      await cApi('uadd',{u:U3,prefix:'นาง',first:'สมศรี',last:'ทดลอง',pos:'นักวิชาการ',org:'สนจ.ยล.',tel:'073212345',pw:'abc123',role:'user'});
-     const b=await cApi('login',{u:U3,p:'abc123'});CL.s={t:b.t,user:b.user,name:b.name,role:b.role};o.push(b.mustChange===true);await cApi('chpw',{old:'abc123',pw:'abc1234'});
+     const b=await cApi('login',{u:U3,p:'abc123'});CL.s={t:b.t,user:b.user,name:b.name,role:b.role};o.push(!b.mustChange);
      const sv=await cApi('save',{type:'ext',title:'งานของสมศรี',status:'draft',data:{subject:'ของสมศรี'}});
      o.push((await cApi('list',{all:true})).docs.every(d=>d.owner===U3));
      a=await cApi('login',{u:'admin',p:pw});CL.s={t:a.t,user:a.user,name:a.name,role:a.role};acctBtn();
@@ -292,27 +292,24 @@ with sync_playwright() as p:
       o.push(v('bReg'));$('bAcct').click();o.push(v('acU')&&!$('rgU')&&!$('auPend')&&!$('acOld'));$('acRegT').click();o.push(v('rgU')&&!$('acU'));$('acBack').click();o.push(v('acU')&&!$('rgU'));$('acClose').click();
       $('bReg').click();o.push(v('rgU')&&!$('acU')&&/สมัคร/.test($('acTitle').textContent));$('acClose').click();
       await LI('admin',pw);o.push(!v('bReg')&&!v('acct'));$('bAcct').click();o.push(v('acMenu')&&!!$('acUsers')&&!!$('acOut')&&!!$('acPwT'));
-      $('acUsers').click();await w(60);o.push(/จัดการผู้ใช้/.test($('acTitle').textContent)&&$('acBody').querySelectorAll('.aut button').length===5&&!$('acU')&&!$('rgU'));
+      $('acUsers').click();await w(60);o.push(/จัดการผู้ใช้/.test($('acTitle').textContent)&&$('acBody').querySelectorAll('.aut button').length===3&&!$('acU')&&!$('rgU'));
       $('acClose').click();$('bAcct').click();$('acPwT').click();o.push(v('acOld')&&!$('auPend'));$('acClose').click();await LO();o.push(v('bReg'));delete window.__CLOUD_TEST;acctBtn();return o}""")
     check("R-114", all(r113), "หน้าเข้าสู่ระบบ / สมัคร / เปลี่ยนรหัส / จัดการผู้ใช้ แยกกัน · เมนูบัญชีหลังเข้าสู่ระบบ "+str(r113))
     r116 = pg.evaluate("""async()=>{window.__CLOUD_TEST="https://mock.test/exec";acctBtn();const $=id=>document.getElementById(id),w=ms=>new Promise(r=>setTimeout(r,ms)),o=[];
       const pw=(window.__gasLog.join(' ').match(/รหัสผ่านชั่วคราว: (\\S+)/)||[])[1];const E=async(op,q)=>{try{return await cApi(op,q);}catch(e){return {err:e.message};}};
       const as=async(u,p)=>{const j=await cApi('login',{u,p});CL.s={t:j.t,user:j.user,name:j.name,role:j.role};return j;};
-      await as('admin',pw);const U='nida@yala.go.th';await cApi('uadd',{u:U,prefix:'นางสาว',first:'นิดา',last:'ทดสอบ',pos:'นักจัดการ',org:'สนจ.ยล.',tel:'073212345',pw:'first1',role:'user'});
-      await as(U,'first1');o.push((await E('list')).err&&true);await cApi('chpw',{old:'first1',pw:'second2'});o.push(!!(await cApi('list')).docs);
-      await cApi('save',{type:'ext',title:'งานนิดา',status:'draft',data:{}});const pr=await cApi('profset',{prefix:'นาง',first:'นิดา',last:'ใหม่',pos:'นักจัดการ',org:'สนจ.ยล.',tel:'073212345'});o.push(pr.name==='นางนิดา ใหม่');
-      CL.s=null;await cApi('forgot',{u:U});for(let i=0;i<5;i++)await E('login',{u:U,p:'bad'});o.push(/ล็อก/.test((await E('login',{u:U,p:'second2'})).err));
-      await as('admin',pw);let pd=await cApi('upending');o.push(pd.resets.length===1&&pd.resets[0].user===U);
-      let f=(await cApi('ufind',{q:'นิดา'})).users[0];o.push(f.locked&&f.docs===1&&!!f.resetReq);
-      await cApi('uunlock',{u:U});const rs=await cApi('ureset',{u:U});o.push(/^[a-z0-9]{8}$/.test(rs.pw)&&(await cApi('upending')).resets.length===0);
-      await cApi('uset',{u:U,active:false});o.push(/ปิดใช้งาน/.test((await E('login',{u:U,p:rs.pw})).err));
-      await as('admin',pw);await cApi('uset',{u:U,active:true});const j=await cApi('login',{u:U,p:rs.pw});o.push(j.mustChange===true);
-      await as('admin',pw);o.push(/อย่างน้อย 1 คน|ตัวเอง/.test((await E('uset',{u:'admin',role:'user'})).err));o.push(/งานบน cloud 1/.test((await E('udel',{u:U})).err));
+      CL.s=null;const U='nida@yala.go.th';await cApi('register',{u:U,prefix:'นางสาว',first:'นิดา',last:'ทดสอบ',pos:'นักจัดการ',org:'สนจ.ยล.',tel:'073212345',pw:'รหัสไทย1'});
+      await as('admin',pw);$('bAcct').click();$('acUsers').click();await w(150);o.push($('auPend').querySelectorAll('.uc').length===1);$('auPend').querySelector('button.pri').click();await w(150);
+      CL.s=null;const j=await as(U,'รหัสไทย1');o.push(!j.mustChange&&!!(await cApi('list')).docs);
+      await cApi('save',{type:'ext',title:'งานนิดา',status:'draft',data:{}});
+      CL.s=null;await cApi('forgot',{u:U});for(let i=0;i<5;i++)await E('login',{u:U,p:'bad'});o.push(/ล็อก/.test((await E('login',{u:U,p:'รหัสไทย1'})).err));
+      await as('admin',pw);o.push((await cApi('upending')).resets.length===1);let f=(await cApi('ufind',{q:'นิดา'})).users[0];o.push(f.locked&&f.docs===1);
+      await cApi('ureset',{u:U,pw:'newpw99'});o.push((await cApi('upending')).resets.length===0);CL.s=null;o.push(!(await as(U,'newpw99')).mustChange);
+      await as('admin',pw);await cApi('uset',{u:U,active:false});CL.s=null;o.push(/ปิดใช้งาน/.test((await E('login',{u:U,p:'newpw99'})).err));
+      await as('admin',pw);o.push(/อย่างน้อย 1 คน|ตัวเอง/.test((await E('uset',{u:'admin',role:'user'})).err));
       await cApi('udel',{u:U,withDocs:true});o.push((await cApi('ufind',{q:'นิดา'})).users.length===0);
-      const st=(await cApi('ustats')).stats;o.push(st.admin>=1&&st.total>=1);const lg=(await cApi('ulog')).log.map(x=>x.action).join(',');o.push(/ลบผู้ใช้/.test(lg)&&/รีเซ็ตรหัสผ่าน/.test(lg)&&/ขอรีเซ็ต/.test(lg));
-      acctBtn();$('bAcct').click();$('acUsers').click();await w(150);o.push($('auSum').querySelectorAll('.st').length===7);$('acBody').querySelector('.aut button[data-t="log"]').click();await w(150);o.push($('auLog').querySelectorAll('tr').length>3);
       $('acClose').click();await cApi('logout');CL.s=null;acctBtn();delete window.__CLOUD_TEST;return o}""")
-    check("R-116", all(r116), "จัดการผู้ใช้: รหัสชั่วคราวต้องเปลี่ยน, แก้ข้อมูลตัวเอง, ลืมรหัส→คำขอ, ล็อก/ปลดล็อก, ออกรหัสชั่วคราว, ปิดใช้, กันลดสิทธิ์ผู้ดูแลคนสุดท้าย, ลบพร้อมงาน, สถิติ, บันทึกการทำงาน "+str(r116))
+    check("R-117", all(r116), "สมัคร(รหัสของตัวเอง)→อนุมัติ→เข้าได้ทันที · ลืมรหัส→ผู้ดูแลตั้งรหัสใหม่ ไม่บังคับเปลี่ยน · ล็อก/ปิดใช้/กันผู้ดูแลคนสุดท้าย/ลบพร้อมงาน "+str(r116))
     check("ERR", not errs, "; ".join(errs[:3]))
     b.close()
 

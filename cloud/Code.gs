@@ -151,7 +151,6 @@ function uadd(q) {
   var e = checkProfile(u, q); if (e) return { ok: false, err: e };
   if (findLogin(u)) return { ok: false, err: 'มีอีเมลนี้ในระบบแล้ว' };
   addUser_(u, fullName(q), q.pw, q.role === 'admin' ? 'admin' : 'user', '1', profile(q));
-  var r = findUser(u); if (r) setCell('users', r.row, 'mustChange', '1');   // ผู้ใช้ที่ผู้ดูแลสร้างต้องเปลี่ยนรหัสเมื่อเข้าครั้งแรก
   logA(q._by, 'เพิ่มผู้ใช้', u, q.role === 'admin' ? 'ผู้ดูแล' : 'ผู้ใช้');
   return { ok: true };
 }
@@ -169,14 +168,13 @@ function uset(me, q) {
   return { ok: true };
 }
 /* ---------- R-116 จัดการผู้ใช้ (ผู้ดูแล) ---------- */
-function tempPw() { var c = 'abcdefghjkmnpqrstuvwxyz23456789', s = ''; var u = Utilities.getUuid().replace(/-/g, ''); for (var i = 0; i < 8; i++) s += c.charAt(parseInt(u.substr(i * 2, 2), 16) % c.length); return s; }
 function ureset(me, q) {
   var r = findUser(norm(q.u)); if (!r) return { ok: false, err: 'ไม่พบผู้ใช้' };
-  var pw = tempPw();
-  setPw(r.row, pw); setCell('users', r.row, 'mustChange', '1'); setCell('users', r.row, 'resetReq', '');
-  clearFail(r.v); killSess(r.v.user);
-  logA(me.user, 'รีเซ็ตรหัสผ่าน', r.v.user, 'ออกรหัสชั่วคราว');
-  return { ok: true, pw: pw };
+  if (String(q.pw || '').length < 6) return { ok: false, err: 'รหัสผ่านต้องมีอย่างน้อย 6 ตัว' };   // R-117 ผู้ดูแลตั้งรหัสใหม่ให้ตามที่พิมพ์ ไม่บังคับเปลี่ยน
+  setPw(r.row, q.pw); setCell('users', r.row, 'mustChange', ''); setCell('users', r.row, 'resetReq', '');
+  clearFail(r.v);
+  logA(me.user, 'ตั้งรหัสผ่านใหม่', r.v.user, '');
+  return { ok: true };
 }
 function uunlock(me, q) { var r = findUser(norm(q.u)); if (!r) return { ok: false, err: 'ไม่พบผู้ใช้' }; clearFail(r.v); logA(me.user, 'ปลดล็อก', r.v.user, ''); return { ok: true }; }
 function udel(me, q) {
@@ -348,7 +346,7 @@ function unlockAll() {
 function resetAdmin() {
   var r = findUser('admin'); if (!r) { Logger.log('ไม่พบบัญชี admin'); return; }
   var pw = Utilities.getUuid().slice(0, 10);
-  setPw(r.row, pw); setCell('users', r.row, 'active', '1'); setCell('users', r.row, 'mustChange', '1');
+  setPw(r.row, pw); setCell('users', r.row, 'active', '1'); setCell('users', r.row, 'mustChange', '');
   clearFail(r.v); logA('ระบบ', 'รีเซ็ตรหัส admin (Apps Script)', 'admin', '');
   Logger.log('รหัสชั่วคราวของ admin: ' + pw + '  (เข้าสู่ระบบแล้วเปลี่ยนรหัสทันที)');
 }
