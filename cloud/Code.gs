@@ -285,3 +285,12 @@ function resetAdmin() {
   CacheService.getScriptCache().remove('fail_admin');
   Logger.log('รหัสชั่วคราวของ admin: ' + pw + '  (เข้าสู่ระบบแล้วเปลี่ยนรหัสทันที)');
 }
+
+/** ตรวจสภาพข้อมูลผู้ใช้ (ไม่แสดงรหัสผ่าน) — เรียกใช้จากหน้าแก้ไข Apps Script */
+function checkUsers() {
+  var s = sh('users'), v = s.getDataRange().getValues(), f = s.getDataRange().getFormulas();
+  for (var i = 1; i < v.length; i++) {
+    var h = String(v[i][3]);
+    Logger.log([v[i][0], 'active=' + v[i][5], 'role=' + v[i][4], 'hashLen=' + h.length, 'hash0=' + h.charAt(0), 'formula=' + (f[i][3] ? 'YES' : 'no'), 'saltLen=' + String(v[i][2]).length].join(' | '));
+  }
+}
