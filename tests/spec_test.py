@@ -56,7 +56,6 @@ with sync_playwright() as p:
     check("R-54", ev("()=>{const op=window.print;window.print=()=>{};doPrint();window.print=op;const n=document.querySelectorAll('#print .psheet').length,k=document.querySelectorAll('#page .sheet').length;const ok=n===k&&/margin:0/.test(document.getElementById('pagecss').textContent)&&!document.querySelector('#print .guide');document.getElementById('print').innerHTML='';return ok}"), "หน้า PDF = หน้าพรีวิว ขอบ 0")
     tab(0, "copy")
     check("R-11", ev("()=>{const {F}=build();const t=F.find(f=>f.kind==='text'&&f.text==='สำเนาคู่ฉบับ');return t&&t.pt>=32&&!F.some(f=>f.kind==='img')&&F.some(f=>f.kind==='initials')}"))
-    pg.click("#bWordM")
     with pg.expect_download() as dl: pg.click("#bDocx")
     data = open(dl.value.path(), "rb").read()
     z = zipfile.ZipFile(io.BytesIO(data)); x = z.read("word/document.xml").decode(); h = z.read("word/header1.xml").decode()
@@ -126,7 +125,6 @@ with sync_playwright() as p:
     check("R-100", ev("()=>TYPE==='brief'&&!!document.querySelector('#page .btab')&&document.querySelectorAll('#page .sheet').length===0&&document.getElementById('vCopy').disabled&&/✓/.test(document.querySelector('#page .btab').textContent)&&document.getElementById('page').textContent.includes('ผู้มีอำนาจสั่งการ')&&document.getElementById('page').textContent.includes('(นางสาวณัฏฐณิชา แซ่โก)')"), "พรีวิวบันทึกย่อ 1 หน้า ตาราง + ช่องเลือก + ผู้จัดทำ")
     check("R-101", ev("()=>{const P=build().P.filter(p=>p.cell);return P.length>0&&P.every(p=>p.first===20||p.first===0)&&P.some(p=>p.first===20)&&+document.querySelector('#form [data-k=body] .pbox').dataset.base===20}"), "ย่อหน้า 2.0 ซม. ทั้งหนังสือและฟอร์ม")
     check("R-102", ev("()=>{const pg=document.getElementById('page'),z=pg.getBoundingClientRect().height/pg.offsetHeight||1,mm=e=>(e.getBoundingClientRect().top-pg.getBoundingClientRect().top)/z*25.4/96;const t=mm(document.querySelector('#page .btab'));return Math.abs(t-56.1)<1.5&&Math.abs(t+parseFloat(document.querySelector('#page .btab').style.height)-BT.bottom)<0.5}"), "ตารางเริ่ม ~56 มม. จบ 290 มม. ตามต้นฉบับ")
-    pg.click("#bWordM")
     with pg.expect_download() as dl: pg.click("#bDocx")
     xb = zipfile.ZipFile(io.BytesIO(open(dl.value.path(),"rb").read())).read("word/document.xml").decode()
     check("R-82", "NaN" not in xb and "undefined" not in xb and "NaN" not in x and "undefined" not in x, "Word ไม่มีค่าเสีย (NaN/undefined) ที่ทำให้ MS Word เปิดไม่ได้")
@@ -317,10 +315,9 @@ with sync_playwright() as p:
       $('bDrafts').click();await w(80);o.push(!$('drafts').querySelector('#drName')&&!$('drafts').querySelector('button#drSave'));$('drafts').click();o.push($('drafts').style.display==='flex');$('drClose').click();
       const pw=(window.__gasLog.join(' ').match(/รหัสผ่านชั่วคราว: (\\S+)/)||[])[1];const j=await cApi('login',{u:'admin',p:pw});CL.s={t:j.t,user:j.user,name:j.name,role:j.role};acctBtn();
       $('bSaveM').click();o.push(vis('cbDraft')&&vis('cbFinal')&&vis('cbTpl')&&vis('drSave')&&!vis('svLogin'));document.body.click();
-      $('bWordM').click();o.push(vis('bDocx')&&vis('bBoth')&&!vis('drSave'));$('bMore').click();o.push(vis('bSample')&&vis('drExp')&&!vis('bDocx'));document.body.click();
-      o.push($('actions').querySelectorAll(':scope > .grp, :scope > .dd').length===4);
+      o.push([...$('actions').querySelectorAll(':scope > button, :scope > .dd > button')].every(b=>b.textContent.trim().length<=12&&!/[\\u{1F300}-\\u{1FAFF}]/u.test(b.textContent))&&vis('bDocx')&&vis('bBoth')&&vis('bSample'));
       await cApi('logout');CL.s=null;acctBtn();delete window.__CLOUD_TEST;return o}""")
-    check("R-119", all(r118), "แถบคำสั่งแบ่งโซน (งาน/ส่งออก/ตรวจ/เพิ่มเติม) · เมนูบันทึก (cloud/ในเครื่อง) แยกจากหน้างานที่บันทึกไว้ "+str(r118))
+    check("R-120", all(r118), "ปุ่มแบบเรียบ ชื่อสั้น · เมนูบันทึก (cloud/ในเครื่อง) แยกจากหน้าเปิดงาน "+str(r118))
     check("ERR", not errs, "; ".join(errs[:3]))
     b.close()
 

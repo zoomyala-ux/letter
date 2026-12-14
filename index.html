@@ -146,28 +146,23 @@ select.hist{font-size:11.5px;padding:0 2px;margin-left:6px;border:1px solid #d5d
   <div id="form"></div>
   <div id="msg"></div>
   <div id="reqbox"></div>
-  <div id="actions"><!-- R-119 แถบคำสั่งแบ่งโซน: งาน | ส่งออก | ตรวจ | เพิ่มเติม -->
-   <div class="grp" title="งาน">
-    <span class="dd"><button id="bSaveM" class="pri">💾 บันทึก ▾</button>
+  <div id="actions"><!-- R-120 ปุ่มแบบเรียบ ชื่อสั้น -->
+   <span class="dd"><button id="bSaveM" class="pri">บันทึก ▾</button>
      <div id="saveMenu" class="ddm">
       <div class="ddh">ชื่องาน</div><input id="drName" type="text" lang="th" placeholder="ชื่องาน">
       <div id="drCur" class="ddn"></div>
-      <div id="svCloud"><div class="ddh">☁ บันทึกลง cloud</div>
-       <button id="cbDraft" title="งานที่ยังทำไม่เสร็จ เปิดมาทำต่อได้">☁ ยังไม่เสร็จ</button><button id="cbFinal" title="งานที่ทำเสร็จแล้ว ยังแก้ไขได้ภายหลัง">☁ เสร็จแล้ว</button><button id="cbTpl" title="เก็บเป็นแบบตั้งต้น ใช้ทำงานใหม่ได้เรื่อย ๆ">☁ เป็นต้นแบบ</button></div>
-      <div id="svLogin" class="ddn">☁ <a href="#" id="svLoginA">เข้าสู่ระบบ</a> เพื่อบันทึกลง cloud</div>
-      <div class="sep"></div><button id="drSave">💻 บันทึกในเครื่องนี้</button>
+      <div id="svCloud"><div class="ddh">บันทึกลง cloud</div>
+       <button id="cbDraft" title="งานที่ยังทำไม่เสร็จ เปิดมาทำต่อได้">ยังไม่เสร็จ</button><button id="cbFinal" title="งานที่ทำเสร็จแล้ว ยังแก้ไขได้ภายหลัง">เสร็จแล้ว</button><button id="cbTpl" title="เก็บเป็นแบบตั้งต้น ใช้ทำงานใหม่ได้เรื่อย ๆ">ต้นแบบ</button></div>
+      <div id="svLogin" class="ddn"><a href="#" id="svLoginA">เข้าสู่ระบบ</a> เพื่อบันทึกลง cloud</div>
+      <div class="sep"></div><button id="drSave">บันทึกในเครื่องนี้</button>
      </div></span>
-    <button id="bDrafts" title="เปิดงานที่บันทึกไว้ (บน cloud และในเครื่องนี้)">📂 งานที่บันทึกไว้</button>
-   </div>
-   <div class="grp" title="ส่งออก">
-    <span class="dd"><button id="bWordM" title="ดาวน์โหลดเป็นไฟล์ Word">📄 Word ▾</button>
-     <div class="ddm"><button id="bDocx">📄 ฉบับที่แสดงอยู่ (.docx)</button><button id="bBoth">📄📄 ทั้ง 2 ฉบับ (จริง + สำเนาคู่ฉบับ)</button></div></span>
-    <button id="bPrint" title="พิมพ์ หรือบันทึกเป็น PDF">🖨 พิมพ์ / PDF</button>
-   </div>
-   <div class="grp" title="ตรวจ"><button id="bSpell" title="รายการคำผิด">🔤 คำผิด</button></div>
-   <span class="dd mr"><button id="bMore" title="เพิ่มเติม">⋯</button>
-    <div class="ddm"><button id="bSample">📝 ใส่ข้อมูลตัวอย่าง</button><button id="bClear">🧹 ล้างข้อมูล</button><div class="sep"></div>
-     <button id="drExp" title="บันทึกงานทั้งหมด พร้อมรายชื่อผู้ลงนาม ประวัติที่เคยกรอก และคำในพจนานุกรม เป็นไฟล์ ไว้ย้ายเครื่อง">⬇ ส่งออกไฟล์สำรอง</button><button id="drImp" title="นำงานจากไฟล์สำรองเข้ามา">⬆ นำเข้าไฟล์สำรอง</button></div></span>
+   <button id="bDrafts" title="เปิดงานที่บันทึกไว้">เปิดงาน</button>
+   <button id="bDocx" class="pri" title="ดาวน์โหลดไฟล์ Word">Word</button>
+   <button id="bBoth" title="Word ฉบับจริง + สำเนาคู่ฉบับ">Word 2 ฉบับ</button>
+   <button id="bPrint" class="pri" title="พิมพ์ หรือบันทึกเป็น PDF">PDF</button>
+   <button id="bSpell" title="รายการคำผิด">คำผิด</button>
+   <button id="bSample" title="ใส่ข้อมูลตัวอย่าง">ตัวอย่าง</button>
+   <button id="bClear" title="ล้างข้อมูลในฟอร์ม">ล้าง</button>
   </div>
  </div>
  <div id="main">
@@ -193,7 +188,7 @@ select.hist{font-size:11.5px;padding:0 2px;margin-left:6px;border:1px solid #d5d
  <div style="font-size:12.5px;color:#6b7684">ระบบแนบรุ่นโปรแกรม ประเภทหนังสือ และเบราว์เซอร์ให้อัตโนมัติ · กด "ส่ง" แล้วจะเปิดหน้า GitHub ให้ตรวจข้อความแล้วกด <b>Submit new issue</b> (ต้องเข้าสู่ระบบ GitHub)</div>
  <div style="display:flex;gap:8px;justify-content:flex-end"><button id="fbCopy">คัดลอกข้อความ</button><button id="fbSend" class="pri">ส่งไปที่ GitHub</button></div>
 </div></div></div>
-<div id="drafts" class="modal"><div class="box"><div class="hd"><b>📂 งานที่บันทึกไว้</b><span><button id="drClose">ปิด</button></span></div>
+<div id="drafts" class="modal"><div class="box"><div class="hd"><b>งานที่บันทึกไว้</b><span><button id="drExp" title="บันทึกงานทั้งหมด พร้อมรายชื่อผู้ลงนาม ประวัติที่เคยกรอก และคำในพจนานุกรม เป็นไฟล์ ไว้ย้ายเครื่อง">ส่งออกไฟล์</button> <button id="drImp" title="นำงานจากไฟล์สำรองเข้ามา">นำเข้าไฟล์</button> <button id="drClose">ปิด</button></span></div>
 <div class="bd"><div id="cloudBox"></div><details id="drLocal"><summary>💻 งานในเครื่องนี้ <span id="drLocN"></span></summary><div id="drList"></div></details><input id="drFile" type="file" accept=".json,application/json" style="display:none"></div></div></div>
 <div id="acct" class="modal"><div class="box"><div class="hd"><b id="acTitle">บัญชีผู้ใช้</b><span><button id="acClose">ปิด</button></span></div><div class="bd" id="acBody"></div></div></div>
 <div id="spell"><div class="box"><div class="hd"><b>รายการคำผิด</b><span><button id="spAll" class="pri">แก้ทั้งหมดที่เป็นคำผิด</button> <button id="spClose">ปิด</button></span></div><div class="bd" id="spList"></div><div style="padding:6px 16px 10px;font-size:11.5px;color:#8a94a3;border-top:1px solid #eef1f4">พจนานุกรม: LibreOffice th_TH (NECTEC / LEXiTRON) และ libthai — สัญญาอนุญาต LGPL · คำที่กด "✓ เป็นคำที่ถูก" จำไว้ในเครื่องนี้</div></div></div>
@@ -326,7 +321,7 @@ let TYPE = store.get("thdoc_type") || "ext";
 let D = {};
 function defaults(){return {v:DATA_VERSION,fit1:true,font:"TH SarabunIT๙",thai:true,ownerPos:"อัตโนมัติ",sal:"เรียน",kind:"คำสั่ง",date:new Date().toISOString().slice(0,10)}}
 // รุ่นของระบบ (แสดงบนหน้าจอ) และรุ่นโครงข้อมูลที่เก็บในเครื่อง — เพิ่มเลขทุกครั้งที่กฎเปลี่ยนจนค่าเก่าอาจขัดกับกฎใหม่
-const APP_VERSION="2026.12.14j", DATA_VERSION=4;
+const APP_VERSION="2026.12.14k", DATA_VERSION=4;
 function migrate(x){   // ปรับค่าที่เก็บไว้ในเครื่องให้เข้ากับกฎปัจจุบัน (ดู REQUIREMENTS.md)
  if(!x||typeof x!=="object")return {};
  const v=x.v||1;
@@ -1547,7 +1542,7 @@ function liveSpell(){if(!(window.CSS&&CSS.highlights&&window.Highlight))return;
   f.title=iss.length?iss.map(r=>(r.lv==="err"?"ผิด: ":r.lv==="sug"?"ต้องสงสัย: ":"ไม่แน่ใจ: ")+r.w+(r.fix?" → "+r.fix:"")+(r.note?" ("+r.note+")":"")).join("\n"):"";nErr+=bad.length;nUnk+=iss.length-bad.length;hlPaint(f,iss);}
  CSS.highlights.set("sp-err",H.err);CSS.highlights.set("sp-sug",H.sug);CSS.highlights.set("sp-unk",H.unk);
  {const sc=spellScan();nErr=sc.filter(r=>r.lv==="err").length;nUnk=sc.length-nErr;}   // R-89 ตัวเลขบนปุ่มนับจากชุดเดียวกับรายการคำผิด (ตรงกันเสมอ)
- const b=document.getElementById("bSpell");if(b){const n=nErr+nUnk;b.dataset.n=n;b.classList.toggle("has",n>0);b.innerHTML="🔤 คำผิด"+(n?` <span class="spn-b${nErr?"":" s"}" title="ผิด ${nErr} · ต้องสงสัย/ไม่แน่ใจ ${nUnk}">${n}</span>`:"");}}   // R-89 ตัวเลขจำนวนจุดที่ผิดบนปุ่ม
+ const b=document.getElementById("bSpell");if(b){const n=nErr+nUnk;b.dataset.n=n;b.classList.toggle("has",n>0);b.innerHTML="คำผิด"+(n?` <span class="spn-b${nErr?"":" s"}" title="ผิด ${nErr} · ต้องสงสัย/ไม่แน่ใจ ${nUnk}">${n}</span>`:"");}}   // R-89 ตัวเลขจำนวนจุดที่ผิดบนปุ่ม
 // R-86 รายการคำผิดแยกกลุ่ม: แต่ละรายการแสดงข้อความก่อน-หลัง ให้เลือกคำที่ถูก หรือแก้เองในช่องตรงนั้น
 function spCtx(t,i,n){let a=Math.max(0,i-30),b=Math.min(t.length,i+n+30);const sa=t.lastIndexOf(" ",i-1),sb=t.indexOf(" ",i+n);
  if(sa>=0&&i-sa<=45)a=Math.min(a,sa+1);else{const nl=t.lastIndexOf("\n",i-1);if(nl+1>a)a=nl+1;}
@@ -1812,7 +1807,7 @@ function saveMenuRender(){const s=cloudOn()&&CL.s,cur=CDOC[TYPE],$=id=>document.
  $("drName").value=(cur&&cur.title)||drDefName();$("svCloud").style.display=s?"":"none";$("svLogin").style.display=cloudOn()&&!s?"":"none";
  $("drCur").innerHTML=s&&cur?`กำลังแก้ไขงานบน cloud: <b>${esc(cur.title)}</b> (${CST[cur.status]||""}) — บันทึกจะเขียนทับ · <a href="#" id="cbNew">บันทึกเป็นงานใหม่</a>`:"";
  if($("cbNew"))$("cbNew").onclick=e=>{e.preventDefault();cdocSet(TYPE,null);saveMenuRender();};}
-document.getElementById("drSave").onclick=()=>{ddClose();const r=drSaveCur(document.getElementById("drName").value);drRender();msgFlash(`💻 บันทึก "${r.name}" ในเครื่องนี้แล้ว`);};
+document.getElementById("drSave").onclick=()=>{ddClose();const r=drSaveCur(document.getElementById("drName").value);drRender();msgFlash(`บันทึก "${r.name}" ในเครื่องนี้แล้ว`);};
 document.getElementById("svLoginA").onclick=e=>{e.preventDefault();ddClose();acOpen("login");};
 document.getElementById("cbDraft").onclick=()=>{ddClose();cloudSave("draft");};document.getElementById("cbFinal").onclick=()=>{ddClose();cloudSave("final");};document.getElementById("cbTpl").onclick=()=>{ddClose();cloudSave("template");};
 // เมนูแบบหล่นลง (เปิดขึ้นด้านบน เพราะแถบคำสั่งอยู่ล่าง)
@@ -1845,13 +1840,13 @@ async function cloudRender(){const B=document.getElementById("cloudBox");if(!B)r
  catch(e){const L=document.getElementById("cbList");if(L)L.innerHTML="";const m=document.getElementById("cbMsg");if(m)m.textContent=e.message;if(!CL.s)cloudRender();}}
 async function cloudSave(status,asNew){let cur=asNew?null:CDOC[TYPE];const dlg=()=>document.getElementById("drafts").style.display==="flex";
  if(cur&&(cur.status==="template")!==(status==="template"))cur=null;   // ต้นแบบ ↔ งาน: บันทึกเป็นฉบับใหม่เสมอ ไม่เขียนทับกัน
- const title=(document.getElementById("drName").value||"").trim()||drDefName();msgFlash("☁ กำลังบันทึก…");
+ const title=(document.getElementById("drName").value||"").trim()||drDefName();msgFlash("กำลังบันทึกลง cloud…");
  try{const j=await cApi("save",{id:cur&&cur.id,base:cur&&cur.updated,type:TYPE,title,status,data:JSON.parse(JSON.stringify(D))});
-  cdocSet(TYPE,{id:j.id,updated:j.updated,title,status,owner:cur&&cur.owner});msgFlash(`☁ บันทึก "${title}" ลง cloud แล้ว (${CST[status]})`);CFILT="all";if(dlg())cloudRender();}
+  cdocSet(TYPE,{id:j.id,updated:j.updated,title,status,owner:cur&&cur.owner});msgFlash(`บันทึก "${title}" ลง cloud แล้ว (${CST[status]})`);CFILT="all";if(dlg())cloudRender();}
  catch(e){if(e.message==="conflict"){if(!dlg()){drRender();document.getElementById("drafts").style.display="flex";}await cloudRender();const m=document.getElementById("cbMsg");
    if(m){m.innerHTML='⚠ งานนี้บน cloud ถูกแก้ไขจากเครื่องอื่นหลังจากที่เปิดมา — <a href="#" id="cbAsNew">บันทึกเป็นงานใหม่</a> หรือ <a href="#" id="cbForce">เขียนทับ</a>';
    document.getElementById("cbAsNew").onclick=ev=>{ev.preventDefault();cloudSave(status,true);};document.getElementById("cbForce").onclick=ev=>{ev.preventDefault();cdocSet(TYPE,Object.assign({},cur,{updated:e.j.updated}));cloudSave(status);};}}
-  else msgFlash("☁ บันทึกไม่สำเร็จ: "+e.message);}}
+  else msgFlash("บันทึกไม่สำเร็จ: "+e.message);}}
 async function cloudOpen(id,useTpl){const m=document.getElementById("cbMsg");if(m)m.textContent="กำลังเปิด…";
  try{const j=await cApi("get",{id});drOpenType(j.type,j.data);document.getElementById("drafts").style.display="none";
   if(useTpl){cdocSet(j.type,null);msgFlash(`เปิดต้นแบบ "${j.title}" เป็นงานใหม่แล้ว — ต้นแบบเดิมไม่เปลี่ยน`);}
