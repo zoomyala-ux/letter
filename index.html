@@ -312,7 +312,7 @@ let TYPE = store.get("thdoc_type") || "ext";
 let D = {};
 function defaults(){return {v:DATA_VERSION,fit1:true,font:"TH SarabunIT๙",thai:true,ownerPos:"อัตโนมัติ",sal:"เรียน",kind:"คำสั่ง",date:new Date().toISOString().slice(0,10)}}
 // รุ่นของระบบ (แสดงบนหน้าจอ) และรุ่นโครงข้อมูลที่เก็บในเครื่อง — เพิ่มเลขทุกครั้งที่กฎเปลี่ยนจนค่าเก่าอาจขัดกับกฎใหม่
-const APP_VERSION="2026.12.14d", DATA_VERSION=4;
+const APP_VERSION="2026.12.14e", DATA_VERSION=4;
 function migrate(x){   // ปรับค่าที่เก็บไว้ในเครื่องให้เข้ากับกฎปัจจุบัน (ดู REQUIREMENTS.md)
  if(!x||typeof x!=="object")return {};
  const v=x.v||1;
@@ -1682,15 +1682,16 @@ function profCheck(q){if(!emailOk(q.u))return "อีเมลไม่ถูก
 const profLine=u=>`<b>${esc(u.name)}</b> <span class="cb-note">${esc(fmtId(u.user))}${u.pos?" · "+esc(u.pos):""}${u.org?" · "+esc(u.org):""}${u.tel?" · โทร. "+esc(normTel(u.tel)):""}${u.email&&u.email!==u.user?" · "+esc(u.email):""}</span>`;
 function acctShow(){const B=document.getElementById("acBody"),s=CL.s;B.innerHTML="";
  if(!s){B.innerHTML=`<div class="cb-note">ไม่บังคับเข้าสู่ระบบ — ใช้งานได้ตามปกติ แต่ถ้าเข้าสู่ระบบจะเก็บฉบับร่างและเอกสารที่เสร็จแล้วบน cloud เปิดแก้ไขต่อจากเครื่องไหนก็ได้ เห็นเฉพาะงานของตัวเอง</div>
-  <div class="row"><input id="acU" type="email" placeholder="อีเมล" autocomplete="username" style="flex:1"><input id="acP" type="password" placeholder="รหัสผ่าน" autocomplete="current-password" style="flex:1"><button id="acLogin" class="pri">เข้าสู่ระบบ</button></div><div id="acMsg" class="msg"></div>
-  <div class="cb-note">ยังไม่มีบัญชี? <a href="#" id="acRegT">สมัครใช้งาน cloud</a> — ผู้ดูแลระบบจะอนุมัติก่อนใช้งาน</div>
-  <div id="acReg" style="display:none;margin-top:8px;border-top:1px dashed #d6dde6;padding-top:8px"><h4 style="margin-top:0">สมัครใช้งาน cloud</h4>
+  <div id="acLog"><div class="row"><input id="acU" type="email" placeholder="อีเมล" autocomplete="username" style="flex:1"><input id="acP" type="password" placeholder="รหัสผ่าน" autocomplete="current-password" style="flex:1"><button id="acLogin" class="pri">เข้าสู่ระบบ</button></div>
+  <div class="cb-note">ยังไม่มีบัญชี? <a href="#" id="acRegT">สมัครใช้งาน cloud</a></div></div><div id="acMsg" class="msg"></div>
+  <div id="acReg" style="display:none"><h4 style="margin-top:0">สมัครใช้งาน cloud <a href="#" id="acBack" style="font-size:13px;font-weight:normal;margin-left:8px">← กลับไปหน้าเข้าสู่ระบบ</a></h4><div class="cb-note">สมัครแล้วต้องรอผู้ดูแลระบบอนุมัติก่อนใช้งาน</div>
    ${profForm("rg",false)}<div class="row"><button id="rgGo" class="pri">ส่งคำขอสมัคร</button></div></div>`;
   profWire("rg");
-  document.getElementById("acRegT").onclick=e=>{e.preventDefault();const x=document.getElementById("acReg");x.style.display=x.style.display==="none"?"":"none";};
+  const regV=on=>{document.getElementById("acReg").style.display=on?"":"none";document.getElementById("acLog").style.display=on?"none":"";acMsg("");};   // R-113 หน้าสมัครแยก ซ่อนไว้จนกดลิงก์
+  document.getElementById("acRegT").onclick=e=>{e.preventDefault();regV(true);};document.getElementById("acBack").onclick=e=>{e.preventDefault();regV(false);};
   document.getElementById("rgGo").onclick=async()=>{const q=profGet("rg");   // R-107/R-108 สมัคร → รอผู้ดูแลอนุมัติ
    const e=profCheck(q);if(e){acMsg(e);return;}if(q.pw!==document.getElementById("rgP2").value){acMsg("รหัสผ่านทั้งสองช่องไม่ตรงกัน");return;}acMsg("กำลังส่งคำขอ…",true);const u=fmtId(q.u);
-   try{await cApi("register",q);document.getElementById("acReg").querySelectorAll("input,select").forEach(x=>x.value="");document.getElementById("acReg").style.display="none";
+   try{await cApi("register",q);document.getElementById("acReg").querySelectorAll("input,select").forEach(x=>x.value="");regV(false);
     acMsg(`ส่งคำขอสมัคร (${u}) แล้ว — เข้าสู่ระบบด้วยอีเมลนี้ได้เมื่อผู้ดูแลระบบอนุมัติ`,true);}catch(e){acMsg(e.message);}};
   const go=async()=>{const u=document.getElementById("acU").value.trim(),p=document.getElementById("acP").value;if(!u||!p){acMsg("กรอกอีเมลและรหัสผ่าน");return;}acMsg("กำลังเข้าสู่ระบบ…",true);
    try{const j=await cApi("login",{u,p});CL.s={t:j.t,user:j.user,name:j.name,role:j.role};acctBtn();acctShow();msgFlash("เข้าสู่ระบบแล้ว");}catch(e){acMsg(e.message);}};

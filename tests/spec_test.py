@@ -287,6 +287,8 @@ with sync_playwright() as p:
      const g=await cApi('get',{id:sv.id});o.push(g.owner===U3&&g.data.subject==='ผู้ดูแลแก้');
      $('drClose').click();CSCOPE='me';await cApi('logout');CL.s=null;cdocSet(TYPE,null);D=JSON.parse(keep);save();renderForm();update();delete window.__CLOUD_TEST;acctBtn();return o}""")
     check("R-111", all(r111), "ผู้ดูแลเห็น/เปิด/แก้งานของทุกคน (เจ้าของเดิมไม่เปลี่ยน) ผู้ใช้ทั่วไปเห็นเฉพาะของตัวเอง "+str(r111))
+    check("R-113", pg.evaluate("""()=>{const $=id=>document.getElementById(id),v=id=>$(id).style.display!=='none';window.__CLOUD_TEST="https://mock.test/exec";acctBtn();$('bAcct').click();
+      const o=[v('acLog')&&!v('acReg')];$('acRegT').click();o.push(!v('acLog')&&v('acReg'));$('acBack').click();o.push(v('acLog')&&!v('acReg'));$('acClose').click();delete window.__CLOUD_TEST;acctBtn();return o.every(x=>x)}"""), "ฟอร์มสมัครซ่อนไว้ แสดงเมื่อกดลิงก์ และกลับหน้าเข้าสู่ระบบได้")
     check("ERR", not errs, "; ".join(errs[:3]))
     b.close()
 
