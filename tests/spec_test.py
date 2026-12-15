@@ -107,7 +107,7 @@ with sync_playwright() as p:
     check("R-71", ev("()=>!!(CSS.highlights&&CSS.highlights.get('sp-err')&&CSS.highlights.get('sp-err').size>0)&&+document.getElementById('bSpell').dataset.n>0"), "ขีดเส้นใต้แดงทันที")
     check("R-72", ev("()=>/ชฎา/.test(spDiff('ปรากฎ','ปรากฏ'))&&/ปฏัก/.test(spDiff('ปรากฎ','ปรากฏ'))"), "บอกตัวอักษรที่ต่าง")
     ev("()=>{localStorage.removeItem('thdoc_drafts');document.querySelectorAll('#tabs button')[1].click();document.getElementById('bSample').click();document.getElementById('bDrafts').click();document.getElementById('drSave').click();document.getElementById('drSave').click();document.getElementById('drClose').click();document.querySelectorAll('#tabs button')[0].click();document.getElementById('bClear').click();}"); pg.wait_for_timeout(300)
-    check("R-73", ev("()=>{const a=drGet();if(a.length!==1||a[0].type!=='memo')return false;document.getElementById('bDrafts').click();document.querySelector('#drList .it button.pri').click();const ok=TYPE==='memo'&&/ขออนุมัติ/.test(D.subject)&&document.getElementById('drafts').style.display==='none';localStorage.removeItem('thdoc_drafts');return ok}"), "บันทึก (ชื่อซ้ำ = ทับ) แล้วเปิดต่อในประเภทเดิม")
+    check("R-73", ev("()=>{const a=drGet();if(a.length!==1||a[0].type!=='memo')return false;document.getElementById('bDrafts').click();document.querySelector('#cbList .it button.pri').click();const ok=TYPE==='memo'&&/ขออนุมัติ/.test(D.subject)&&document.getElementById('drafts').style.display==='none';localStorage.removeItem('thdoc_drafts');return ok}"), "บันทึก (ชื่อซ้ำ = ทับ) แล้วเปิดต่อในประเภทเดิม")
     tab(1)
     nm0 = ev("()=>D.name")
     ev("()=>{localStorage.removeItem('thdoc_signers');const s=document.querySelector('#form [data-k=sigMode] select');s.value='blank';s.onchange();}"); pg.wait_for_timeout(300)
@@ -227,7 +227,7 @@ with sync_playwright() as p:
      $('auQ').value='';$('auFind').click();await w(60);o.push($('auList').querySelectorAll('.uc').length===0);
      $('auQ').value='somchai';$('auFind').click();await w(60);o.push($('auList').querySelectorAll('.uc').length===1);
      $('acClose').click();await LO();await LI(ID1,'abc123');o.push($('acct').style.display==='none'&&!!CL.s);
-     const keep=JSON.stringify(D);D.subject='ทดสอบ cloud';$('bDrafts').click();await w(80);$('cbDraft').click();await w(80);
+     localStorage.removeItem('thdoc_drafts');const keep=JSON.stringify(D);D.subject='ทดสอบ cloud';$('bDrafts').click();await w(80);$('cbDraft').click();await w(80);
      D.subject='ฉบับแก้';$('cbFinal').click();await w(80);o.push($('cbList').querySelectorAll('.it').length===1&&/เสร็จแล้ว/.test($('cbList').textContent));
      D.subject='x';$('cbList').querySelector('button.pri').click();await w(80);o.push(D.subject==='ฉบับแก้');
      await LO();await LI('admin',pw);
@@ -318,6 +318,15 @@ with sync_playwright() as p:
       o.push([...$('actions').querySelectorAll(':scope > button, :scope > .dd > button')].every(b=>b.textContent.trim().length<=16&&!b.classList.contains('pri')&&!/[\\u{1F300}-\\u{1FAFF}]/u.test(b.textContent))&&vis('bDocx')&&vis('bBoth')&&vis('bSample'));
       await cApi('logout');CL.s=null;acctBtn();delete window.__CLOUD_TEST;return o}""")
     check("R-120", all(r118), "ปุ่มแบบเรียบ ชื่อสั้น · เมนูบันทึก (cloud/ในเครื่อง) แยกจากหน้าเปิดงาน "+str(r118))
+    r122 = pg.evaluate("""async()=>{window.__CLOUD_TEST="https://mock.test/exec";const $=id=>document.getElementById(id),w=ms=>new Promise(r=>setTimeout(r,ms)),o=[];
+      const pw=(window.__gasLog.join(' ').match(/รหัสผ่านชั่วคราว: (\\S+)/)||[])[1];const j=await cApi('login',{u:'admin',p:pw});CL.s={t:j.t,user:j.user,name:j.name,role:j.role};acctBtn();
+      localStorage.removeItem('thdoc_drafts');(await cApi('list')).docs.forEach(async d=>await cApi('del',{id:d.id}));await w(50);
+      drSaveCur('งานในเครื่อง ก');await cApi('save',{type:TYPE,title:'งานบน cloud ข',status:'draft',data:D});
+      $('bDrafts').click();await w(150);o.push($('drafts').querySelectorAll('#cbList').length===1&&$('cbList').querySelectorAll('.it').length===2&&!$('drList'));
+      $('drafts').querySelector('.cbf button[data-f="local"]').click();await w(120);o.push($('cbList').querySelectorAll('.it').length===1&&/ในเครื่อง ก/.test($('cbList').textContent));
+      CFILT='all';$('cbType').value=TYPE==='ext'?'memo':'ext';$('cbType').dispatchEvent(new Event('change'));await w(120);o.push($('cbList').querySelectorAll('.it').length===0);
+      CTYPE='all';$('drClose').click();localStorage.removeItem('thdoc_drafts');await cApi('logout');CL.s=null;acctBtn();delete window.__CLOUD_TEST;return o}""")
+    check("R-122", all(r122), "เปิดงานเดิม: รายการเดียวรวม cloud + ในเครื่อง กรองตามสถานะ/ในเครื่อง/ประเภท "+str(r122))
     check("ERR", not errs, "; ".join(errs[:3]))
     b.close()
 
