@@ -180,7 +180,7 @@ with sync_playwright() as p:
       const inList=spellScan().some(r=>r.f.label==='ที่');const hl=[...CSS.highlights.get('sp-unk')||[],...CSS.highlights.get('sp-err')||[]].some(rg=>/ยล|กขค/.test(rg.toString()));
       D.no=o;renderForm();update();return [!b,!inList,!hl]}""")
     check("R-85", all(r85), "ไม่ตรวจเลขที่หนังสือ (ช่อง/รายการ/พรีวิว) "+str(r85))
-    r86 = pg.evaluate("""()=>{typoSample();const bt=document.getElementById('bSpell');const noBtn=!document.getElementById('bTypo')&&bt.textContent.includes('คำผิด')&&+bt.querySelector('.spn-b').textContent>0;bt.click();
+    r86 = pg.evaluate("""()=>{typoSample();const bt=document.getElementById('bSpell');const noBtn=!document.getElementById('bTypo')&&bt.textContent.includes('ตรวจคำผิด')&&+bt.querySelector('.spn-b').textContent>0;bt.click();
       const L=document.getElementById('spList');const gh=[...L.querySelectorAll('.gh')].map(g=>g.className);const it=L.querySelector('.it.err');
       const ctx=it&&it.querySelector('.ctx').textContent.length>it.querySelector('.ctx mark').textContent.length+6;
       const n0=spellScan().filter(r=>r.lv==='err').length;it.querySelector('.ch button.pri').click();const n1=spellScan().filter(r=>r.lv==='err').length;
@@ -315,7 +315,7 @@ with sync_playwright() as p:
       $('bDrafts').click();await w(80);o.push(!$('drafts').querySelector('#drName')&&!$('drafts').querySelector('button#drSave'));$('drafts').click();o.push($('drafts').style.display==='flex');$('drClose').click();
       const pw=(window.__gasLog.join(' ').match(/รหัสผ่านชั่วคราว: (\\S+)/)||[])[1];const j=await cApi('login',{u:'admin',p:pw});CL.s={t:j.t,user:j.user,name:j.name,role:j.role};acctBtn();
       $('bSaveM').click();o.push(vis('cbDraft')&&vis('cbFinal')&&vis('cbTpl')&&vis('drSave')&&!vis('svLogin'));document.body.click();
-      o.push([...$('actions').querySelectorAll(':scope > button, :scope > .dd > button')].every(b=>b.textContent.trim().length<=12&&!/[\\u{1F300}-\\u{1FAFF}]/u.test(b.textContent))&&vis('bDocx')&&vis('bBoth')&&vis('bSample'));
+      o.push([...$('actions').querySelectorAll(':scope > button, :scope > .dd > button')].every(b=>b.textContent.trim().length<=16&&!b.classList.contains('pri')&&!/[\\u{1F300}-\\u{1FAFF}]/u.test(b.textContent))&&vis('bDocx')&&vis('bBoth')&&vis('bSample'));
       await cApi('logout');CL.s=null;acctBtn();delete window.__CLOUD_TEST;return o}""")
     check("R-120", all(r118), "ปุ่มแบบเรียบ ชื่อสั้น · เมนูบันทึก (cloud/ในเครื่อง) แยกจากหน้าเปิดงาน "+str(r118))
     check("ERR", not errs, "; ".join(errs[:3]))

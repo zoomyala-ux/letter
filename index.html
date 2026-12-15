@@ -69,8 +69,8 @@ textarea.docta{font-family:var(--docfont);line-height:1.3;padding:6px 8px}
 .row{display:flex;gap:8px}.row>.f{flex:1}
 .chk{display:flex;align-items:center;gap:6px;font-size:13px;margin:4px 0}
 .sec{font-size:12px;font-weight:700;color:var(--accent);text-transform:none;margin:14px 0 6px;border-top:1px dashed #d6dde6;padding-top:8px}
-#actions{padding:8px 14px;border-top:1px solid #e1e6ec;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}#actions .grp{display:flex;gap:6px;align-items:center}#actions .grp+.grp{border-left:1px solid #e1e6ec;padding-left:14px}#actions .dd{position:relative}#actions .dd.mr{margin-left:auto}#actions #bMore{font-weight:bold;letter-spacing:1px;min-width:38px}#actions .ddm{display:none;position:absolute;bottom:calc(100% + 6px);left:0;background:#fff;border:1px solid #d6dde6;border-radius:8px;box-shadow:0 -4px 20px rgba(0,0,0,.15);min-width:240px;padding:6px 0;z-index:70}#actions .dd.mr .ddm{left:auto;right:0}#actions .dd.open .ddm{display:block}#actions .ddm button{display:block;width:100%;text-align:left;border:0;border-radius:0;background:none;padding:7px 12px;white-space:nowrap}#actions .ddm button:hover{background:#eef4fc}#actions .ddm .sep{border-top:1px solid #e1e6ec;margin:5px 0}#actions .ddh{font-size:12px;color:#6b7684;padding:4px 12px 2px}#actions .ddn{font-size:12.5px;color:#6b7684;padding:2px 12px 4px;white-space:normal;max-width:300px}#actions #drName{display:block;width:calc(100% - 24px);margin:2px 12px 6px;font:inherit;font-size:14px;padding:5px 8px;border:1px solid #c5cfdb;border-radius:6px;box-sizing:border-box}#actions #saveMenu{min-width:300px}
-#actions button{font:inherit;font-size:13.5px;padding:7px 11px;border-radius:6px;border:1px solid #c5cfdb;background:#fff;cursor:pointer}
+#actions{padding:8px 12px;border-top:1px solid #e1e6ec;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#actions .dd>button{width:100%}#actions .grp{display:flex;gap:6px;align-items:center}#actions .grp+.grp{border-left:1px solid #e1e6ec;padding-left:14px}#actions .dd{position:relative}#actions .dd.mr{margin-left:auto}#actions #bMore{font-weight:bold;letter-spacing:1px;min-width:38px}#actions .ddm{display:none;position:absolute;bottom:calc(100% + 6px);left:0;background:#fff;border:1px solid #d6dde6;border-radius:8px;box-shadow:0 -4px 20px rgba(0,0,0,.15);min-width:240px;padding:6px 0;z-index:70}#actions .dd.mr .ddm{left:auto;right:0}#actions .dd.open .ddm{display:block}#actions .ddm button{display:block;width:100%;text-align:left;border:0;border-radius:0;background:none;padding:7px 12px;white-space:nowrap}#actions .ddm button:hover{background:#eef4fc}#actions .ddm .sep{border-top:1px solid #e1e6ec;margin:5px 0}#actions .ddh{font-size:12px;color:#6b7684;padding:4px 12px 2px}#actions .ddn{font-size:12.5px;color:#6b7684;padding:2px 12px 4px;white-space:normal;max-width:300px}#actions #drName{display:block;width:calc(100% - 24px);margin:2px 12px 6px;font:inherit;font-size:14px;padding:5px 8px;border:1px solid #c5cfdb;border-radius:6px;box-sizing:border-box}#actions #saveMenu{min-width:300px}
+#actions button{font:inherit;font-size:13.5px;padding:6px 8px;border-radius:6px;border:1px solid #c5cfdb;background:#fff;cursor:pointer}
 #actions button.pri{background:var(--accent);color:#fff;border-color:var(--accent)}
 #msg{font-size:12.5px;color:#a33;padding:0 14px 8px;min-height:6px}
 #main{flex:1;overflow:auto;padding:18px}
@@ -147,22 +147,22 @@ select.hist{font-size:11.5px;padding:0 2px;margin-left:6px;border:1px solid #d5d
   <div id="msg"></div>
   <div id="reqbox"></div>
   <div id="actions"><!-- R-120 ปุ่มแบบเรียบ ชื่อสั้น -->
-   <span class="dd"><button id="bSaveM" class="pri">บันทึก ▾</button>
+   <span class="dd"><button id="bSaveM">บันทึกงาน ▾</button>
      <div id="saveMenu" class="ddm">
       <div class="ddh">ชื่องาน</div><input id="drName" type="text" lang="th" placeholder="ชื่องาน">
       <div id="drCur" class="ddn"></div>
-      <div id="svCloud"><div class="ddh">บันทึกลง cloud</div>
-       <button id="cbDraft" title="งานที่ยังทำไม่เสร็จ เปิดมาทำต่อได้">ยังไม่เสร็จ</button><button id="cbFinal" title="งานที่ทำเสร็จแล้ว ยังแก้ไขได้ภายหลัง">เสร็จแล้ว</button><button id="cbTpl" title="เก็บเป็นแบบตั้งต้น ใช้ทำงานใหม่ได้เรื่อย ๆ">ต้นแบบ</button></div>
+      <div id="svCloud"><div class="ddh">เก็บไว้บน cloud (เปิดได้ทุกเครื่อง)</div>
+       <button id="cbDraft" title="เปิดมาทำต่อได้">งานยังไม่เสร็จ</button><button id="cbFinal" title="ยังแก้ไขได้ภายหลัง">งานเสร็จแล้ว</button><button id="cbTpl" title="ใช้เป็นแบบตั้งต้นทำงานใหม่ได้เรื่อย ๆ">เก็บเป็นต้นแบบ</button></div>
       <div id="svLogin" class="ddn"><a href="#" id="svLoginA">เข้าสู่ระบบ</a> เพื่อบันทึกลง cloud</div>
-      <div class="sep"></div><button id="drSave">บันทึกในเครื่องนี้</button>
+      <div class="sep"></div><button id="drSave">เก็บไว้ในเครื่องนี้</button>
      </div></span>
-   <button id="bDrafts" title="เปิดงานที่บันทึกไว้">เปิดงาน</button>
-   <button id="bDocx" class="pri" title="ดาวน์โหลดไฟล์ Word">Word</button>
-   <button id="bBoth" title="Word ฉบับจริง + สำเนาคู่ฉบับ">Word 2 ฉบับ</button>
-   <button id="bPrint" class="pri" title="พิมพ์ หรือบันทึกเป็น PDF">PDF</button>
-   <button id="bSpell" title="รายการคำผิด">คำผิด</button>
-   <button id="bSample" title="ใส่ข้อมูลตัวอย่าง">ตัวอย่าง</button>
-   <button id="bClear" title="ล้างข้อมูลในฟอร์ม">ล้าง</button>
+   <button id="bDrafts" title="เปิดงานที่บันทึกไว้มาทำต่อ">เปิดงานเดิม</button>
+   <button id="bDocx" title="ดาวน์โหลดไฟล์ Word ฉบับที่แสดงอยู่">ดาวน์โหลด Word</button>
+   <button id="bBoth" title="ดาวน์โหลด Word ทั้งฉบับจริงและสำเนาคู่ฉบับ">Word จริง+สำเนา</button>
+   <button id="bPrint" title="สั่งพิมพ์ หรือบันทึกเป็นไฟล์ PDF">พิมพ์ / PDF</button>
+   <button id="bSpell" title="ดูรายการคำที่อาจพิมพ์ผิด">ตรวจคำผิด</button>
+   <button id="bSample" title="ใส่ข้อมูลตัวอย่างลงในฟอร์ม">ข้อมูลตัวอย่าง</button>
+   <button id="bClear" title="ลบข้อมูลที่กรอกในฟอร์มทั้งหมด">ล้างฟอร์ม</button>
   </div>
  </div>
  <div id="main">
@@ -188,7 +188,7 @@ select.hist{font-size:11.5px;padding:0 2px;margin-left:6px;border:1px solid #d5d
  <div style="font-size:12.5px;color:#6b7684">ระบบแนบรุ่นโปรแกรม ประเภทหนังสือ และเบราว์เซอร์ให้อัตโนมัติ · กด "ส่ง" แล้วจะเปิดหน้า GitHub ให้ตรวจข้อความแล้วกด <b>Submit new issue</b> (ต้องเข้าสู่ระบบ GitHub)</div>
  <div style="display:flex;gap:8px;justify-content:flex-end"><button id="fbCopy">คัดลอกข้อความ</button><button id="fbSend" class="pri">ส่งไปที่ GitHub</button></div>
 </div></div></div>
-<div id="drafts" class="modal"><div class="box"><div class="hd"><b>งานที่บันทึกไว้</b><span><button id="drExp" title="บันทึกงานทั้งหมด พร้อมรายชื่อผู้ลงนาม ประวัติที่เคยกรอก และคำในพจนานุกรม เป็นไฟล์ ไว้ย้ายเครื่อง">ส่งออกไฟล์</button> <button id="drImp" title="นำงานจากไฟล์สำรองเข้ามา">นำเข้าไฟล์</button> <button id="drClose">ปิด</button></span></div>
+<div id="drafts" class="modal"><div class="box"><div class="hd"><b>งานที่บันทึกไว้</b><span><button id="drClose">ปิด</button><button id="drExp" style="display:none" title="บันทึกงานทั้งหมด พร้อมรายชื่อผู้ลงนาม ประวัติที่เคยกรอก และคำในพจนานุกรม เป็นไฟล์ ไว้ย้ายเครื่อง">ส่งออกไฟล์</button> <button id="drImp" title="นำงานจากไฟล์สำรองเข้ามา" style="display:none">นำเข้าไฟล์</button></span></div>
 <div class="bd"><div id="cloudBox"></div><details id="drLocal"><summary>💻 งานในเครื่องนี้ <span id="drLocN"></span></summary><div id="drList"></div></details><input id="drFile" type="file" accept=".json,application/json" style="display:none"></div></div></div>
 <div id="acct" class="modal"><div class="box"><div class="hd"><b id="acTitle">บัญชีผู้ใช้</b><span><button id="acClose">ปิด</button></span></div><div class="bd" id="acBody"></div></div></div>
 <div id="spell"><div class="box"><div class="hd"><b>รายการคำผิด</b><span><button id="spAll" class="pri">แก้ทั้งหมดที่เป็นคำผิด</button> <button id="spClose">ปิด</button></span></div><div class="bd" id="spList"></div><div style="padding:6px 16px 10px;font-size:11.5px;color:#8a94a3;border-top:1px solid #eef1f4">พจนานุกรม: LibreOffice th_TH (NECTEC / LEXiTRON) และ libthai — สัญญาอนุญาต LGPL · คำที่กด "✓ เป็นคำที่ถูก" จำไว้ในเครื่องนี้</div></div></div>
@@ -321,7 +321,7 @@ let TYPE = store.get("thdoc_type") || "ext";
 let D = {};
 function defaults(){return {v:DATA_VERSION,fit1:true,font:"TH SarabunIT๙",thai:true,ownerPos:"อัตโนมัติ",sal:"เรียน",kind:"คำสั่ง",date:new Date().toISOString().slice(0,10)}}
 // รุ่นของระบบ (แสดงบนหน้าจอ) และรุ่นโครงข้อมูลที่เก็บในเครื่อง — เพิ่มเลขทุกครั้งที่กฎเปลี่ยนจนค่าเก่าอาจขัดกับกฎใหม่
-const APP_VERSION="2026.12.14k", DATA_VERSION=4;
+const APP_VERSION="2026.12.15", DATA_VERSION=4;
 function migrate(x){   // ปรับค่าที่เก็บไว้ในเครื่องให้เข้ากับกฎปัจจุบัน (ดู REQUIREMENTS.md)
  if(!x||typeof x!=="object")return {};
  const v=x.v||1;
@@ -1542,7 +1542,7 @@ function liveSpell(){if(!(window.CSS&&CSS.highlights&&window.Highlight))return;
   f.title=iss.length?iss.map(r=>(r.lv==="err"?"ผิด: ":r.lv==="sug"?"ต้องสงสัย: ":"ไม่แน่ใจ: ")+r.w+(r.fix?" → "+r.fix:"")+(r.note?" ("+r.note+")":"")).join("\n"):"";nErr+=bad.length;nUnk+=iss.length-bad.length;hlPaint(f,iss);}
  CSS.highlights.set("sp-err",H.err);CSS.highlights.set("sp-sug",H.sug);CSS.highlights.set("sp-unk",H.unk);
  {const sc=spellScan();nErr=sc.filter(r=>r.lv==="err").length;nUnk=sc.length-nErr;}   // R-89 ตัวเลขบนปุ่มนับจากชุดเดียวกับรายการคำผิด (ตรงกันเสมอ)
- const b=document.getElementById("bSpell");if(b){const n=nErr+nUnk;b.dataset.n=n;b.classList.toggle("has",n>0);b.innerHTML="คำผิด"+(n?` <span class="spn-b${nErr?"":" s"}" title="ผิด ${nErr} · ต้องสงสัย/ไม่แน่ใจ ${nUnk}">${n}</span>`:"");}}   // R-89 ตัวเลขจำนวนจุดที่ผิดบนปุ่ม
+ const b=document.getElementById("bSpell");if(b){const n=nErr+nUnk;b.dataset.n=n;b.classList.toggle("has",n>0);b.innerHTML="ตรวจคำผิด"+(n?` <span class="spn-b${nErr?"":" s"}" title="ผิด ${nErr} · ต้องสงสัย/ไม่แน่ใจ ${nUnk}">${n}</span>`:"");}}   // R-89 ตัวเลขจำนวนจุดที่ผิดบนปุ่ม
 // R-86 รายการคำผิดแยกกลุ่ม: แต่ละรายการแสดงข้อความก่อน-หลัง ให้เลือกคำที่ถูก หรือแก้เองในช่องตรงนั้น
 function spCtx(t,i,n){let a=Math.max(0,i-30),b=Math.min(t.length,i+n+30);const sa=t.lastIndexOf(" ",i-1),sb=t.indexOf(" ",i+n);
  if(sa>=0&&i-sa<=45)a=Math.min(a,sa+1);else{const nl=t.lastIndexOf("\n",i-1);if(nl+1>a)a=nl+1;}
