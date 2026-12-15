@@ -321,7 +321,7 @@ let TYPE = store.get("thdoc_type") || "ext";
 let D = {};
 function defaults(){return {v:DATA_VERSION,fit1:true,font:"TH SarabunIT๙",thai:true,ownerPos:"อัตโนมัติ",sal:"เรียน",kind:"คำสั่ง",date:new Date().toISOString().slice(0,10)}}
 // รุ่นของระบบ (แสดงบนหน้าจอ) และรุ่นโครงข้อมูลที่เก็บในเครื่อง — เพิ่มเลขทุกครั้งที่กฎเปลี่ยนจนค่าเก่าอาจขัดกับกฎใหม่
-const APP_VERSION="2026.12.15d", DATA_VERSION=4;
+const APP_VERSION="2026.12.15e", DATA_VERSION=4;
 function migrate(x){   // ปรับค่าที่เก็บไว้ในเครื่องให้เข้ากับกฎปัจจุบัน (ดู REQUIREMENTS.md)
  if(!x||typeof x!=="object")return {};
  const v=x.v||1;
@@ -450,11 +450,17 @@ function singleEditor(get,set,ph,base){   // กล่องเดียว: แ
   const ls=t.split("\n");if(ls.length===1){document.execCommand("insertText",false,t);return;}
   document.execCommand("insertHTML",false,ls.map(x=>`<div data-lvl="0">${esc(x)||"<br>"}</div>`).join(""));sync();};
  return bx;}
-function fitPB(scope){for(const bx of (scope||document).querySelectorAll(".pbox")){const cs=getComputedStyle(bx);
- const inner=bx.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight); if(inner<50)continue;
- const cw=+((bx.closest("[data-cw]")||{dataset:{}}).dataset.cw||160), k=inner/(cw*96/25.4), b=+bx.dataset.base||25, ti=l=>((b+5*l)*96/25.4*k).toFixed(1)+"px"; bx.style.fontSize=(16*96/72*k).toFixed(2)+"px";
- if(bx.classList.contains("single")){bx.style.textIndent="0";for(const d of bx.querySelectorAll(":scope > div"))d.style.textIndent=ti(+d.dataset.lvl||0);}
- else bx.style.textIndent=ti(+bx.dataset.lvl||0);}}   // ย่อหน้าบรรทัดแรกตามสัดส่วนจริง
+// R-124 ตำแหน่งบรรทัดแรก (มม.) ของแต่ละบรรทัด — กฎเดียวกับ build(): ข้อย่อยตรงแนวข้อความของข้อหลักที่มีเลขข้อ
+function lvlFirst(items,base){const TS=[];return items.map(({lvl,t})=>{const first=lvl===0?base:(TS[lvl-1]!=null?TS[lvl-1]:(TS.length?TS[TS.length-1]+5*(lvl-TS.length+1):base+5*lvl));
+ const nm=(t||"").replace(/[*_]/g,"").match(/^((?:\(?[0-9๐-๙]+(?:\.[0-9๐-๙]+)*[.)]?\)?|[ก-ฮ][.)])\s+)\S/);TS.length=lvl;TS[lvl]=nm?first+measure(nm[1]):first+5;return first;});}
+function fitPB(scope){const done=new Set();
+ for(const bx0 of (scope||document).querySelectorAll(".pbox")){const R=bx0.closest(".pbed")||bx0.parentNode;if(done.has(R))continue;done.add(R);
+  const els=[];R.querySelectorAll(".pbox").forEach(bx=>{const ds=[...bx.querySelectorAll(":scope > div")].filter(d=>!d.classList.contains("sgap"));if(bx.classList.contains("single")||ds.length)ds.forEach(d=>els.push(d));else els.push(bx);});
+  const b0=R.querySelector(".pbox"),mm=lvlFirst(els.map(e=>({lvl:+e.dataset.lvl||0,t:e.textContent})),+(b0&&b0.dataset.base)||25);
+  R.querySelectorAll(".pbox").forEach(bx=>{const cs=getComputedStyle(bx);const inner=bx.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);if(inner<50)return;
+   const cw=+((bx.closest("[data-cw]")||{dataset:{}}).dataset.cw||160),k=inner/(cw*96/25.4);bx.style.fontSize=(16*96/72*k).toFixed(2)+"px";
+   const px=v=>(v*96/25.4*k).toFixed(1)+"px";if(els.includes(bx)){bx.style.textIndent=px(mm[els.indexOf(bx)]);return;}
+   bx.style.textIndent="0";bx.querySelectorAll(":scope > div").forEach(d=>{const i=els.indexOf(d);d.style.textIndent=i>=0?px(mm[i]):"0";});});}}// ย่อหน้าบรรทัดแรกตามสัดส่วนจริง
 
 // แถบปุ่มจัดรูปแบบเหนือช่องข้อความ: คลุมคำแล้วกด "ตัวหนา" (Ctrl+B) / "ขีดเส้นใต้" (Ctrl+U) — กดซ้ำเพื่อยกเลิก
 function wrapSel(ta,mk){const a=ta.selectionStart,b=ta.selectionEnd,v=ta.value;
@@ -767,7 +773,7 @@ function build(){
    const m=raw.match(/^(>*)\s*(.*)$/);const lvl=m[1].length;
    const first=lvl===0?base:(TS[lvl-1]!=null?TS[lvl-1]:(TS.length?TS[TS.length-1]+5*(lvl-TS.length+1):base+5*lvl));
    const nm=m[2].replace(/[*_]/g,"").match(/^((?:\(?[0-9๐-๙]+(?:\.[0-9๐-๙]+)*[.)]?\)?|[ก-ฮ][.)])\s+)\S/);
-   TS.length=lvl;TS[lvl]=nm?first+measure(nm[1]):first+5;
+   TS.length=lvl;TS[lvl]=nm?first+measure(nm[1]):first+5;   // กฎเดียวกับ lvlFirst() ในช่องกรอก
    const runs=[];m[2].split("\u0001").forEach((seg,j)=>{if(j)runs.push({t:"",br:true});runs.push(...rich(seg.replace(/↵\s*$/,"")));});
    para({runs,first,jc:"dist",before:gap?6:0,kn:/(ดังนี้|ดังต่อไปนี้|ประกอบด้วย|:)\s*$/.test(m[2])});gap=false;}   // ข้อความนำรายการ ห้ามค้างท้ายหน้า
  };
