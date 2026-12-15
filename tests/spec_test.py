@@ -327,6 +327,16 @@ with sync_playwright() as p:
       CFILT='all';$('cbType').value=TYPE==='ext'?'memo':'ext';$('cbType').dispatchEvent(new Event('change'));await w(120);o.push($('cbList').querySelectorAll('.it').length===0);
       CTYPE='all';$('drClose').click();localStorage.removeItem('thdoc_drafts');await cApi('logout');CL.s=null;acctBtn();delete window.__CLOUD_TEST;return o}""")
     check("R-122", all(r122), "เปิดงานเดิม: รายการเดียวรวม cloud + ในเครื่อง กรองตามสถานะ/ในเครื่อง/ประเภท "+str(r122))
+    r123 = pg.evaluate("""async()=>{window.__CLOUD_TEST="https://mock.test/exec";const $=id=>document.getElementById(id),w=ms=>new Promise(r=>setTimeout(r,ms)),o=[];
+      const pw=(window.__gasLog.join(' ').match(/รหัสผ่านชั่วคราว: (\\S+)/)||[])[1];const j=await cApi('login',{u:'admin',p:pw});CL.s={t:j.t,user:j.user,name:j.name,role:j.role};acctBtn();
+      localStorage.removeItem('thdoc_drafts');for(const d of (await cApi('list')).docs)await cApi('del',{id:d.id});cdocSet(TYPE,null);
+      drSaveCur('งานซ้ำ');$('drName').value='งานซ้ำ';await cloudSave('draft');cdocSet(TYPE,null);await cloudSave('draft');
+      const l=(await cApi('list')).docs;o.push(l.length===1&&drGet().length===0);
+      await cApi('save',{type:TYPE,title:'งานซ้ำ',status:'draft',data:D});drSaveCur('งานซ้ำ');
+      $('bDrafts').click();await w(200);o.push(!!$('cbList').querySelector('.dupn')&&$('cbList').querySelectorAll('.it').length===3);
+      const b=$('cbList').querySelector('.dupn button');b.click();b.click();await w(700);o.push($('cbList').querySelectorAll('.it').length===1&&!$('cbList').querySelector('.dupn'));
+      $('drClose').click();localStorage.removeItem('thdoc_drafts');for(const d of (await cApi('list')).docs)await cApi('del',{id:d.id});cdocSet(TYPE,null);await cApi('logout');CL.s=null;acctBtn();delete window.__CLOUD_TEST;return o}""")
+    check("R-123", all(r123), "ชื่อซ้ำ = บันทึกทับ ไม่สร้างรายการใหม่ · ย้ายขึ้น cloud แล้วไม่ค้างในเครื่อง · ปุ่มลบฉบับเก่าที่ซ้ำ "+str(r123))
     check("ERR", not errs, "; ".join(errs[:3]))
     b.close()
 
