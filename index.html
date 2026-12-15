@@ -321,7 +321,7 @@ let TYPE = store.get("thdoc_type") || "ext";
 let D = {};
 function defaults(){return {v:DATA_VERSION,fit1:true,font:"TH SarabunIT๙",thai:true,ownerPos:"อัตโนมัติ",sal:"เรียน",kind:"คำสั่ง",date:new Date().toISOString().slice(0,10)}}
 // รุ่นของระบบ (แสดงบนหน้าจอ) และรุ่นโครงข้อมูลที่เก็บในเครื่อง — เพิ่มเลขทุกครั้งที่กฎเปลี่ยนจนค่าเก่าอาจขัดกับกฎใหม่
-const APP_VERSION="2026.12.15e", DATA_VERSION=4;
+const APP_VERSION="2026.12.15f", DATA_VERSION=4;
 function migrate(x){   // ปรับค่าที่เก็บไว้ในเครื่องให้เข้ากับกฎปัจจุบัน (ดู REQUIREMENTS.md)
  if(!x||typeof x!=="object")return {};
  const v=x.v||1;
@@ -452,7 +452,7 @@ function singleEditor(get,set,ph,base){   // กล่องเดียว: แ
  return bx;}
 // R-124 ตำแหน่งบรรทัดแรก (มม.) ของแต่ละบรรทัด — กฎเดียวกับ build(): ข้อย่อยตรงแนวข้อความของข้อหลักที่มีเลขข้อ
 function lvlFirst(items,base){const TS=[];return items.map(({lvl,t})=>{const first=lvl===0?base:(TS[lvl-1]!=null?TS[lvl-1]:(TS.length?TS[TS.length-1]+5*(lvl-TS.length+1):base+5*lvl));
- const nm=(t||"").replace(/[*_]/g,"").match(/^((?:\(?[0-9๐-๙]+(?:\.[0-9๐-๙]+)*[.)]?\)?|[ก-ฮ][.)])\s+)\S/);TS.length=lvl;TS[lvl]=nm?first+measure(nm[1]):first+5;return first;});}
+ const nm=(t||"").replace(/[*_]/g,"").match(/^((?:\(?[0-9๐-๙]+(?:\.[0-9๐-๙]+)*[.)]?\)?|[ก-ฮ][.)])\s+)\S/);TS.length=lvl;TS[lvl]=nm?first+measure(nm[1],16,false,true):first+5;return first;});}   // ช่องกรอกแสดงตัวเลขตามที่พิมพ์ → วัดตามที่เห็น
 function fitPB(scope){const done=new Set();
  for(const bx0 of (scope||document).querySelectorAll(".pbox")){const R=bx0.closest(".pbed")||bx0.parentNode;if(done.has(R))continue;done.add(R);
   const els=[];R.querySelectorAll(".pbox").forEach(bx=>{const ds=[...bx.querySelectorAll(":scope > div")].filter(d=>!d.classList.contains("sgap"));if(bx.classList.contains("single")||ds.length)ds.forEach(d=>els.push(d));else els.push(bx);});
@@ -660,7 +660,7 @@ const thaiNum=s=>String(s).replace(/[0-9]/g,d=>TH[d]);
 let cvs=document.createElement("canvas").getContext("2d");
 // วัดความกว้างข้อความด้วย DOM จริง (canvas บางเครื่องหาฟอนต์ไทยในเครื่องไม่เจอ แล้ววัดด้วยฟอนต์อื่นแทน ทำให้ตัดบรรทัดผิด)
 let MS=null; const MCACHE=new Map();
-function measure(t,pt=16,b=false){if(D.thai)t=thaiNum(t);
+function measure(t,pt=16,b=false,raw=false){if(D.thai&&!raw)t=thaiNum(t);
  const k=D.font+"|"+pt+"|"+(b?1:0)+"|"+t; if(MCACHE.has(k))return MCACHE.get(k);
  if(!MS){MS=document.createElement("span");MS.style.cssText="position:absolute;left:-10000px;top:0;visibility:hidden;white-space:pre;line-height:1;font-family:var(--docfont)";document.body.appendChild(MS);}
  MS.style.fontSize=pt+"pt";MS.style.fontWeight=b?"bold":"normal";MS.textContent=t;
