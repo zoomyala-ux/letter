@@ -321,7 +321,7 @@ let TYPE = store.get("thdoc_type") || "ext";
 let D = {};
 function defaults(){return {v:DATA_VERSION,fit1:true,font:"TH SarabunIT๙",thai:true,ownerPos:"อัตโนมัติ",sal:"เรียน",kind:"คำสั่ง",date:new Date().toISOString().slice(0,10)}}
 // รุ่นของระบบ (แสดงบนหน้าจอ) และรุ่นโครงข้อมูลที่เก็บในเครื่อง — เพิ่มเลขทุกครั้งที่กฎเปลี่ยนจนค่าเก่าอาจขัดกับกฎใหม่
-const APP_VERSION="2026.12.15c", DATA_VERSION=4;
+const APP_VERSION="2026.12.15d", DATA_VERSION=4;
 function migrate(x){   // ปรับค่าที่เก็บไว้ในเครื่องให้เข้ากับกฎปัจจุบัน (ดู REQUIREMENTS.md)
  if(!x||typeof x!=="object")return {};
  const v=x.v||1;
@@ -762,11 +762,14 @@ function build(){
   // บรรทัดที่ลงท้ายด้วย ↵ (Shift+Enter) = ตัดบรรทัดบังคับ ในย่อหน้าเดียวกัน
   const ls0=(txt||"").split("\n"), ls=[];
   for(const x of ls0){if(ls.length&&/↵\s*$/.test(ls[ls.length-1]))ls[ls.length-1]+="\u0001"+x;else ls.push(x);}
-  let gap=gap0;
+  let gap=gap0;const TS=[];   // R-124 ข้อย่อยเยื้องตรงแนวตัวอักษรแรกของข้อความในข้อหลัก (เช่น ๔.๑ ตรงกับ "การ" ใน "๔. การ…")
   for(const raw0 of ls){const raw=raw0.replace(/↵\s*$/,""); if(raw.trim()===""){gap=true;continue;}
    const m=raw.match(/^(>*)\s*(.*)$/);const lvl=m[1].length;
+   const first=lvl===0?base:(TS[lvl-1]!=null?TS[lvl-1]:(TS.length?TS[TS.length-1]+5*(lvl-TS.length+1):base+5*lvl));
+   const nm=m[2].replace(/[*_]/g,"").match(/^((?:\(?[0-9๐-๙]+(?:\.[0-9๐-๙]+)*[.)]?\)?|[ก-ฮ][.)])\s+)\S/);
+   TS.length=lvl;TS[lvl]=nm?first+measure(nm[1]):first+5;
    const runs=[];m[2].split("\u0001").forEach((seg,j)=>{if(j)runs.push({t:"",br:true});runs.push(...rich(seg.replace(/↵\s*$/,"")));});
-   para({runs,first:base+5*lvl,jc:"dist",before:gap?6:0,kn:/(ดังนี้|ดังต่อไปนี้|ประกอบด้วย|:)\s*$/.test(m[2])});gap=false;}   // ข้อความนำรายการ ห้ามค้างท้ายหน้า
+   para({runs,first,jc:"dist",before:gap?6:0,kn:/(ดังนี้|ดังต่อไปนี้|ประกอบด้วย|:)\s*$/.test(m[2])});gap=false;}   // ข้อความนำรายการ ห้ามค้างท้ายหน้า
  };
  const endp=()=>{   // ย่อหน้าสุดท้าย (จึงเรียนมาเพื่อ... / ทั้งนี้ ตั้งแต่... ) จากรายการเลือก
   const L=TYPE==="order"?ORDP:TYPE==="stamp"?STPP:ENDP;
